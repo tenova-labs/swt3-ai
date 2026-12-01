@@ -10,6 +10,25 @@ SWT3 (Sovereign Witness Traceability) works by hashing your AI's inputs and outp
 
 ---
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+### Why This Matters for MCP
+
+Every MCP server that proxies to multiple models is making a routing decision -- which model serves this tool call, this prompt, this agent step. That decision is invisible today. IBM reports 1,600 agents per enterprise and 70% cannot govern the model selection. AI-ROUTE.2 makes the routing decision a first-class witness event: candidate count, selection criteria (cost, latency, capability, compliance, hybrid), and cost ratio. When an auditor asks "why did this MCP server route a safety-critical tool call to a cheaper model," the anchor has the answer.
+
+AI-TEE.1 matters for MCP servers running inside confidential computing environments -- the attestation proves the MCP process itself was running in a sealed enclave, not just the model it called. AI-FIN.2 captures the authorization chain when MCP tool calls trigger financial transactions ($50M has flowed through x402 in nine months, and banks are blocking AI agents because there is no evidence trail). AI-DATA.5 records synthetic data composition for MCP servers that serve training pipeline tools.
+
+| Procedure | MCP tool | What it records |
+|-----------|----------|----------------|
+| AI-TEE.1 | `tee_attestation` | TEE type, verification status, policy version |
+| AI-ROUTE.2 | `routing_decision` | Candidates, criteria, cost ratio |
+| AI-FIN.2 | `payment_authorization` | Delegation depth, budget compliance, spend ratio |
+| AI-DATA.5 | `synthetic_data` | Synthetic fraction, generation depth, contamination |
+
+Two new adapters join the provider surface: **OpenRouter** (auto-detected via URL, provider="openrouter") and **xAI Grok** (auto-detected via strict hostname match on `api.x.ai`, provider="xai"). Both are thin wrappers -- zero new dependencies. 196 frameworks in crosswalks.
+
+---
+
 ## v8.3.0 -- Task Outcome Attestation + 189-Framework Crosswalk Engine
 
 Two things happened this release that change what MCP agents can prove to auditors.
@@ -20,7 +39,13 @@ This matters because MCP agents are increasingly deployed across regulatory juri
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- the bounded units of work that MCP agents actually execute. An agent that researches a topic, drafts a report, and emails it is one task with three tool calls. AI-TASK.1 binds the declared outcome to every constituent step via a Merkle rollup, capturing cost, duration, and completion status. 9 task types, 5 outcome codes, 4 cost source trust levels. When providers shift to task-based billing, the evidence chain shows exactly what happened inside each task.
 
-**Also in this release:** Docker AI Governance crosswalk (sandbox policies, MCP Gateway mapped to EU AI Act and NIST AI 600-1). Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 404 compliance guides. 294 procedures, 189 frameworks, 75 MCP tools.
+**Also in this release:** Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 404 compliance guides. 294 procedures, 189 frameworks, 75 MCP tools.
+
+### Container Governance
+
+MCP agents run inside containers. The sandbox policy that isolates the agent, the MCP Gateway that controls which tools are exposed, and the hardware the agent executes on are all governance decisions that happen before the first tool call. SWT3 now witnesses them. A `witness_runtime_containment` tool records which sandbox policy was enforced during an observation window. A `witness_hardware` tool records the GPU topology. A `witness_guardrail` tool records MCP Gateway allow/deny decisions -- which tools were accessible and which were blocked.
+
+This is the layer MCP has been missing. The protocol defines tool authorization, but until now there was no independent evidence that the authorization was actually enforced at runtime. An MCP Gateway can declare "this agent only has access to 12 of 75 tools" -- container governance witnessing proves it. The sandbox attestation, the gateway decision, and the tool call witness all land in the same Merkle tree. When an auditor asks "how do you know the agent couldn't access the production database?" the answer is a cryptographic proof chain, not a configuration screenshot. EU AI Act Article 14 (human oversight of agent actions), NIST AI 600-1 (computing environment integrity), and SOC 2 CC6.1 (logical access controls) all require evidence at this layer. Full code examples in the [Python SDK](https://pypi.org/project/swt3-ai/) and [TypeScript SDK](https://www.npmjs.com/package/@tenova/swt3-ai) READMEs. Crosswalk: [Docker AI Governance Crosswalk](https://sovereign.tenova.io/guides/docker-ai-governance-crosswalk.html)
 
 ---
 

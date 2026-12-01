@@ -13,6 +13,42 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+Three new evidence gaps closed: TEE attestation for confidential computing (OpenAI Private Inference), model routing governance for multi-model gateways, and agent payment authorization chains. Plus synthetic data provenance for the 60% of training data that is now machine-generated.
+
+The same `mint_fingerprint` and `verify_fingerprint` primitives verify all four new procedure anchors. No new API -- the existing verification surface covers every SWT3 anchor regardless of procedure type.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 196 frameworks in bundled crosswalks, 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish.
+
+---
+
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+### Why This Matters
+
+An AI model running inside a sealed TEE can now prove it was sealed -- but that proof dies at the hardware boundary unless something binds it to the actual inference. A model router picks GPT-4o over Claude for a safety-critical query and nobody records why. An agent spends $4,500 against a $10,000 ceiling through two levels of delegation and no authorization chain exists. A training pipeline is 60% synthetic data and the contamination check was never run. These are four evidence gaps that auditors are starting to ask about and nobody can answer today.
+
+The Rust SDK does not mint these anchors directly (the Python and TypeScript SDKs do), but it verifies them. The same `mint_fingerprint` and `verify_fingerprint` primitives cover all four new procedure IDs with zero API changes. If your Rust service receives an AI-TEE.1 or AI-FIN.2 anchor from an upstream Python agent, verification works identically to any other SWT3 anchor.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 196 frameworks in bundled crosswalks (7 new vendor crosswalks), 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish.
+
+---
+
 ## v8.3.0 -- 189-Framework Crosswalk Engine + Task Outcome Attestation
 
 Two changes in this release matter for Rust verification services.
@@ -21,7 +57,13 @@ Two changes in this release matter for Rust verification services.
 
 **AI-TASK.1 (Task Outcome Attestation)** introduces composite task witnessing. A task wraps multiple inferences and tool calls into a single bounded unit with a Merkle rollup binding outcome to evidence. The `task_id` follows the same deterministic formula as other SWT3 identifiers, verifiable through `mint_fingerprint`. Rust services verifying task receipts reconstruct the step-level Merkle tree and confirm the rollup root matches -- same verification pattern, one more anchor type.
 
-**Also in this release:** Docker AI Governance crosswalk. Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+**Also in this release:** Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+
+### Container Governance
+
+Models run inside containers. Those containers have sandbox policies, hardware allocations, and signed images -- governance decisions that shape what a model can access before inference begins. SWT3 now witnesses these decisions. A `witness_runtime_containment()` call records which sandbox policy (gVisor, Kata, Firecracker, OpenShell, WASM) was enforced and whether any violations occurred. A `witness_hardware()` call records the GPU topology the model actually ran on. Both produce anchors that land in the same Merkle tree as inference witnesses.
+
+For Rust verification services, this means anchor types from the container layer verify through the same `mint_fingerprint` function. A sandbox attestation anchor and an inference anchor use identical cryptographic structures. No new verification logic required -- the trust boundary expands without changing the verification surface. EU AI Act Article 15 (cybersecurity), the revised Product Liability Directive (software as product), and SOC 2 CC6.1 (processing infrastructure controls) all require evidence at this layer. Full procedure mappings and code examples in the [Python SDK](https://pypi.org/project/swt3-ai/) and [TypeScript SDK](https://www.npmjs.com/package/@tenova/swt3-ai) READMEs. Crosswalk: [Docker AI Governance Crosswalk](https://sovereign.tenova.io/guides/docker-ai-governance-crosswalk.html)
 
 ---
 

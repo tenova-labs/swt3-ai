@@ -8,6 +8,25 @@ mints AI-HW.1 Witness Anchors on a configurable interval.
 
 > **Protocol Spec:** [swt3.ai/spec](https://swt3.ai/spec) | **Registry:** [swt3.ai/registry](https://swt3.ai/registry) | **Verify:** [swt3.ai/verify](https://swt3.ai/verify)
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+### Why This Matters for K8s
+
+Confidential containers are moving from preview to production. Azure AKS Confidential Containers, GKE Confidential GKE Nodes, and bare-metal SEV-SNP deployments all generate TEE attestation reports -- but that attestation stops at the node boundary. The K8s witness DaemonSet already records GPU topology and silicon attestation per node. AI-TEE.1 extends that chain: when a Pod runs inside a confidential VM or enclave, the DaemonSet can now record TEE type (SEV-SNP, TDX, CCA, H100 CC, Nitro), attestation verification status, and enclave policy version alongside the existing hardware telemetry. This creates end-to-end evidence from silicon attestation through inference provenance -- the kind of chain that FedRAMP High and EU AI Act Art. 15 auditors will ask for.
+
+The infra-witness sidecar is now published to GHCR as multi-arch images (amd64+arm64) at `ghcr.io/tenova-labs/swt3-infra-witness:8.4.0`, version-aligned with the full SDK suite. Kustomize and Helm sidecar examples updated.
+
+| Procedure | What it records | Infrastructure relevance |
+|-----------|----------------|------------------------|
+| AI-TEE.1 | TEE attestation verification | Confidential containers, enclave workloads |
+| AI-ROUTE.2 | Model routing decisions | Service mesh model selection, Istio/Envoy routing |
+| AI-FIN.2 | Agent payment authorization | FinOps agent spend governance |
+| AI-DATA.5 | Synthetic data provenance | Training pipeline data lineage |
+
+Also in this release: 196 frameworks in crosswalks, 2 new adapters (OpenRouter + xAI Grok).
+
+---
+
 ## v8.3.0 -- 189-Framework Crosswalk Engine + Task Outcome Attestation
 
 Two changes in this release matter for Kubernetes platform teams.
@@ -16,7 +35,13 @@ Two changes in this release matter for Kubernetes platform teams.
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- the multi-step ML pipelines that Kubernetes orchestrates. A training job that downloads a dataset, fine-tunes a model, evaluates it, and pushes to a registry is one task. AI-TASK.1 binds the outcome to every step via a Merkle rollup. Combined with the DaemonSet's AI-HW.1 hardware attestation, the evidence chain now covers both what the pipeline did and what hardware it ran on.
 
-**Also in this release:** Docker AI Governance crosswalk. Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+**Also in this release:** Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+
+### Container Governance
+
+The DaemonSet already witnesses hardware on every node. Container governance extends that to the runtime isolation layer. SWT3 now witnesses sandbox policy enforcement (gVisor, Kata, Firecracker, OpenShell, WASM), MCP Gateway allow/deny decisions, and container image provenance. Each produces an anchor in the same Merkle tree as the DaemonSet's hardware attestation and the application SDK's inference witnesses.
+
+For Kubernetes platform teams, this means the evidence chain covers every layer of the stack. The DaemonSet witnesses the hardware. The sidecar witnesses application logs. Container governance witnesses the sandbox and gateway policies. The application SDK witnesses the model decisions. When a compliance team exports evidence, they get one unified chain from silicon to inference -- not four separate audit trails from four separate tools. EU AI Act Article 15 (cybersecurity), the revised Product Liability Directive (software as product), and SOC 2 CC6.1 (processing infrastructure controls) all require evidence at the container layer. Full code examples in the [Python SDK](https://pypi.org/project/swt3-ai/) and [TypeScript SDK](https://www.npmjs.com/package/@tenova/swt3-ai) READMEs. Crosswalk: [Docker AI Governance Crosswalk](https://sovereign.tenova.io/guides/docker-ai-governance-crosswalk.html)
 
 ---
 

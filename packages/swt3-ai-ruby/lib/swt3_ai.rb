@@ -7,5 +7,5 @@ require_relative "swt3_ai/signing"
 require_relative "swt3_ai/types"
 
 module Swt3Ai
-  VERSION = "8.2.0"
+  VERSION = "8.4.0"
 end

@@ -2,8 +2,10 @@
 # Build the SWT3 Witness container image.
 #
 # Usage:
-#   ./build.sh              # builds ghcr.io/tenova-labs/swt3-witness:0.7.6
+#   ./build.sh              # builds ghcr.io/tenova-labs/swt3-witness:8.4.0
 #   ./build.sh 1.0.0        # builds with custom tag
+#   ./build.sh --push       # build + push to ghcr.io
+#   ./build.sh 1.0.0 --push # custom tag + push
 #
 # Prerequisites:
 #   npm install && npm run build   (compile TypeScript first)
@@ -15,7 +17,16 @@
 
 set -euo pipefail
 
-TAG="${1:-0.7.6}"
+# Parse args
+TAG="8.4.0"
+PUSH=false
+for arg in "$@"; do
+  case "$arg" in
+    --push) PUSH=true ;;
+    *) TAG="$arg" ;;
+  esac
+done
+
 IMAGE="ghcr.io/tenova-labs/swt3-witness:${TAG}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 STAGE=$(mktemp -d)
@@ -42,5 +53,14 @@ docker build --no-cache -t "$IMAGE" "$STAGE"
 SIZE=$(docker image inspect "$IMAGE" --format '{{.Size}}' | awk '{printf "%.1f MB", $1/1048576}')
 echo ""
 echo "Built: $IMAGE ($SIZE)"
-echo "  docker run --rm $IMAGE"
-echo "  docker push $IMAGE"
+
+if [ "$PUSH" = true ]; then
+  echo ""
+  echo "Pushing to ghcr.io..."
+  docker push "$IMAGE"
+  echo "Published: $IMAGE"
+else
+  echo ""
+  echo "To push manually:"
+  echo "  docker push $IMAGE"
+fi

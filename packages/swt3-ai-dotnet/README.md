@@ -13,6 +13,42 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+Three new evidence gaps closed: TEE attestation for confidential computing, model routing governance for multi-model gateways, and agent payment authorization chains. Plus synthetic data provenance for the 60% of training data that is now machine-generated.
+
+The same `MintFingerprint` and `VerifyFingerprint` primitives verify all four new procedure anchors. No new API surface -- the existing verification functions cover every SWT3 anchor regardless of procedure type.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 196 frameworks in bundled crosswalks, 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish.
+
+---
+
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+### Why This Matters
+
+Enterprise .NET backends are increasingly the trust boundary between AI agents and financial systems. When a C# microservice validates an AI agent's payment request, it needs to verify that the agent had a legitimate authorization chain, that the routing decision was governed, and that the TEE attestation was real. Without this evidence, your compliance team is operating on trust instead of proof.
+
+The .NET SDK's `MintFingerprint` and `VerifyFingerprint` primitives verify all four new procedure anchors with zero API changes. An AI-FIN.2 anchor from a Python payment agent verifies identically to any other SWT3 anchor in your .NET pipeline. The crosswalk engine now covers 196 frameworks, so the same verification call maps to PSD2, SR-11-7, and CFTC requirements simultaneously.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish at v8.4.0.
+
+---
+
 ## v8.3.0 -- 189-Framework Crosswalk Engine + Task Outcome Attestation
 
 Two changes in this release matter for enterprise .NET teams.
@@ -21,7 +57,13 @@ Two changes in this release matter for enterprise .NET teams.
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- bounded units of work containing multiple inferences, tool calls, and agent steps. The declared outcome is cryptographically bound to every constituent step via a Merkle rollup. 9 task types, 5 outcome codes, 4 cost source trust levels. When AI pricing shifts from per-token to per-task, the evidence chain shows exactly what happened inside each billing unit.
 
-**Also in this release:** Docker AI Governance crosswalk. Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+**Also in this release:** Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+
+### Container Governance
+
+Models run inside containers. Those containers have sandbox policies, hardware allocations, and signed images -- governance decisions that shape what a model can access before inference begins. SWT3 now witnesses these decisions. The Python and TypeScript SDKs provide `witness_runtime_containment()` to record which sandbox policy was enforced during an observation window, and `witness_hardware()` to record the GPU topology the model ran on. Both produce anchors that land in the same Merkle tree as inference witnesses and verify through the same `MintFingerprint` call in your .NET service.
+
+For enterprise .NET backends, this closes the gap between application-level governance and infrastructure-level governance. Your ASP.NET service witnesses the AI decision. The sandbox attestation witnesses the runtime isolation that decision executed inside. The hardware attestation witnesses the accelerators it ran on. One evidence chain from container to inference, verifiable with the same C# primitives. EU AI Act Article 15 (cybersecurity), the revised Product Liability Directive (software as product), and SOC 2 CC6.1 (processing infrastructure controls) all require evidence at this layer. Full code examples in the [Python SDK](https://pypi.org/project/swt3-ai/) and [TypeScript SDK](https://www.npmjs.com/package/@tenova/swt3-ai) READMEs. Crosswalk: [Docker AI Governance Crosswalk](https://sovereign.tenova.io/guides/docker-ai-governance-crosswalk.html)
 
 ---
 

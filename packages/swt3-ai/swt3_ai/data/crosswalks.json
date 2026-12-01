@@ -5825,6 +5825,37 @@
         "APPLE-ON-DEVICE": "Parameter Freeze Attestation"
       }
     },
+    "AI-TEE.1": {
+      "title": "Trusted Execution Environment Attestation",
+      "namespace": "AI",
+      "frameworks": {
+        "EU-AI-ACT": "Art.15",
+        "NIST-AI-600-1": "Section 5",
+        "SOC2": "CC6.1",
+        "ISO-42001": "A.6.2"
+      }
+    },
+    "AI-ROUTE.2": {
+      "title": "Model Routing Decision Governance",
+      "namespace": "AI",
+      "frameworks": {
+        "EU-AI-ACT": "Art.14",
+        "SOC2": "CC6.1",
+        "NIST-AI-RMF": "GOVERN 1.1",
+        "ISO-42001": "A.6.1"
+      }
+    },
+    "AI-FIN.2": {
+      "title": "Agent Payment Authorization",
+      "namespace": "AI",
+      "frameworks": {
+        "EU-DFA": "Art.26",
+        "PSD2": "Art.97",
+        "CFTC": "Reg AT",
+        "SR-11-7": "III.B",
+        "NIST-AI-RMF": "GOVERN 1.1"
+      }
+    },
     "AI-MOB.6": {
       "title": "Trajectory Decision Attestation",
       "namespace": "AI",

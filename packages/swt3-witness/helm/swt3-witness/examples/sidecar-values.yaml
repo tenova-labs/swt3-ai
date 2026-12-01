@@ -14,7 +14,7 @@
 
 extraContainers:
   - name: swt3-witness-sidecar
-    image: ghcr.io/tenova-labs/swt3-infra-witness:8.1.0
+    image: ghcr.io/tenova-labs/swt3-infra-witness:8.4.0
     args:
       - "--mode"
       - "tail"

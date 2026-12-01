@@ -927,6 +927,54 @@
       "fingerprint_timestamp_ms": 1774800000000,
       "clearing_level": 1,
       "expected_fingerprint": "a9bf656c3ebd"
+    },
+    {
+      "id": 78,
+      "description": "AI-TEE.1 TEE Attestation - SEV-SNP verified, policy v1",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-TEE.1",
+      "factor_a": 0,
+      "factor_b": 1,
+      "factor_c": 1,
+      "fingerprint_timestamp_ms": 1774800000000,
+      "clearing_level": 1,
+      "expected_fingerprint": "e36260030578"
+    },
+    {
+      "id": 79,
+      "description": "AI-ROUTE.2 Routing Decision - 5 candidates, hybrid criteria, cost ratio 1200",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-ROUTE.2",
+      "factor_a": 5,
+      "factor_b": 4,
+      "factor_c": 1200,
+      "fingerprint_timestamp_ms": 1774800000000,
+      "clearing_level": 1,
+      "expected_fingerprint": "d03e6821b715"
+    },
+    {
+      "id": 80,
+      "description": "AI-FIN.2 Payment Authorization - depth 2, within budget, spend ratio 450",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-FIN.2",
+      "factor_a": 2,
+      "factor_b": 1,
+      "factor_c": 450,
+      "fingerprint_timestamp_ms": 1774800000000,
+      "clearing_level": 1,
+      "expected_fingerprint": "e393211657b1"
+    },
+    {
+      "id": 81,
+      "description": "AI-DATA.5 Synthetic Data - 600ppt synthetic, depth 2, contamination clean",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-DATA.5",
+      "factor_a": 600,
+      "factor_b": 2,
+      "factor_c": 1,
+      "fingerprint_timestamp_ms": 1774800000000,
+      "clearing_level": 1,
+      "expected_fingerprint": "94c6053b1220"
     }
   ],
   "signing_vectors": [

@@ -2,8 +2,8 @@ apiVersion: v2
 name: swt3-witness
 description: Cryptographic AI compliance evidence for Kubernetes. DaemonSet witnesses hardware attestation, inference provenance, and model integrity across NVIDIA, AMD, TPU, Trainium, and Gaudi silicon. EU AI Act, NIST AI RMF, and CMMC evidence automation.
 type: application
-version: 8.3.0
-appVersion: "8.3.0"
+version: 8.4.0
+appVersion: "8.4.0"
 keywords:
   - ai
   - compliance
@@ -34,14 +34,18 @@ annotations:
   artifacthub.io/containsSecurityUpdates: "false"
   artifacthub.io/images: |
     - name: swt3-witness
-      image: ghcr.io/tenova-labs/swt3-witness:8.3.0
+      image: ghcr.io/tenova-labs/swt3-witness:8.4.0
       whitelisted: true
   artifacthub.io/changes: |
     - kind: added
-      description: "AI-TASK.1 Task Outcome Attestation with 189-framework crosswalk engine"
+      description: "AI-TEE.1 Trusted Execution Environment Attestation"
     - kind: added
-      description: "Docker AI Governance crosswalk and container compliance witnessing"
+      description: "AI-ROUTE.2 Model Routing Decision Governance"
     - kind: added
-      description: "Vendor model crosswalks: 184 to 189 frameworks"
+      description: "AI-FIN.2 Agent Payment Authorization"
+    - kind: added
+      description: "AI-DATA.5 Synthetic Data Provenance"
+    - kind: added
+      description: "OpenRouter and xAI Grok adapters with auto-detection"
     - kind: changed
-      description: "Underlying SDK updated to 8.3.0 with 189 frameworks, 75 MCP tools, 47 adapters"
+      description: "Underlying SDK updated to 8.4.0 with 196 frameworks, 37 adapters"

@@ -37,6 +37,8 @@ import { wrapGroq, isGroqClient, isGroqURL } from "./adapters/groq.js";
 import { wrapTogether, isTogetherClient, isTogetherURL } from "./adapters/together.js";
 import { wrapDeepSeek, isDeepSeekClient } from "./adapters/deepseek.js";
 import { wrapAzureOpenAI, isAzureOpenAIClient } from "./adapters/azure-openai.js";
+import { wrapOpenRouter, isOpenRouterURL } from "./adapters/openrouter.js";
+import { wrapGrok, isGrokURL } from "./adapters/grok.js";
 import { queryHardware as queryHw, topologyCode as topoCode, queryTPM as queryTpm, ZERO_PCR_HASH } from "./hardware.js";
 import type { TPMSnapshot } from "./hardware.js";
 import { queryEnvironment as queryEnv, NODE_TYPE_CODES } from "./environment.js";
@@ -77,6 +79,11 @@ export const REACHABILITY_METHOD_CODES: Record<string, number> = { manual: 0, au
 export const DISPOSAL_METHOD_CODES: Record<string, number> = { archived: 0, destroyed: 1, isolated: 2, transferred: 3 };
 export const RECOMMISSION_TYPE_CODES: Record<string, number> = { full_validation: 0, shadow_mode: 1, limited_scope: 2 };
 export const LOCK_SCOPE_CODES: Record<string, number> = { weights_only: 0, config_and_params: 1, full_stack: 2 };
+
+// ── Confidential Compute / Routing / Payment / Synthetic Data Codes (v8.4.0) ──
+export const TEE_TYPE_CODES: Record<string, number> = { sev_snp: 0, tdx: 1, cca: 2, h100_cc: 3, nitro: 4, sgx: 5, custom: 6 };
+export const ROUTING_CRITERIA_CODES: Record<string, number> = { cost: 0, latency: 1, capability: 2, compliance: 3, hybrid: 4 };
+export const CONTAMINATION_CHECK_CODES: Record<string, number> = { not_run: 0, clean: 1, contaminated: 2, partial: 3 };
 
 // ── CON: Construction / Physical AI Governance Codes (v0.8.0) ────────
 export const CON_VERIFICATION_METHOD_CODES: Record<string, number> = { sensor: 0, ai_vision: 1, inspector: 2, laser: 3, caliper: 4, destructive_test: 5 };
@@ -930,6 +937,12 @@ export class Witness {
         return wrapAzureOpenAI(client, this);
       }
       // Fallback: OpenAI SDK pointed at alternative providers
+      if (isOpenRouterURL(client)) {
+        return wrapOpenRouter(client, this);
+      }
+      if (isGrokURL(client)) {
+        return wrapGrok(client, this);
+      }
       if (isGroqURL(client)) {
         return wrapGroq(client, this);
       }
@@ -7895,6 +7908,176 @@ export class Witness {
       };
       if (options.configHash) ctx.config_hash = options.configHash;
       if (options.lockWindowHours !== undefined) ctx.lock_window_hours = options.lockWindowHours;
+      payload.ai_context = ctx;
+    }
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ── Confidential Compute, Routing, Payment, Synthetic Data (v8.4.0) ──
+
+  witnessTeeAttestation(options: {
+    teeType: string;
+    attestationVerified: boolean;
+    policyVersion?: number;
+    modelId?: string;
+    attestationHash?: string;
+    policyHash?: string;
+    enclaveMeasurement?: string;
+    inferenceFingerprint?: string;
+  }): WitnessPayload {
+    const fa = TEE_TYPE_CODES[options.teeType] ?? 6;
+    const fb = options.attestationVerified ? 1.0 : 0.0;
+    const fc = options.policyVersion ?? 1;
+    const [ts, ep] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "AI-TEE.1", fa, fb, fc, ts);
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    const payload: WitnessPayload = {
+      procedure_id: "AI-TEE.1",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: ep, fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = options.modelId ?? "tee-attestation";
+      const ctx: Record<string, unknown> = {
+        provider: "tee-attestation",
+        tee_type: options.teeType,
+        attestation_verified: options.attestationVerified,
+      };
+      if (options.attestationHash) ctx.attestation_hash = options.attestationHash;
+      if (options.policyHash) ctx.policy_hash = options.policyHash;
+      if (options.enclaveMeasurement) ctx.enclave_measurement = options.enclaveMeasurement;
+      if (options.inferenceFingerprint) ctx.inference_fingerprint = options.inferenceFingerprint;
+      payload.ai_context = ctx;
+    }
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  witnessRoutingDecision(options: {
+    candidateCount: number;
+    routingCriteria?: string;
+    costRatio?: number;
+    modelId?: string;
+    queryClassification?: string;
+    candidates?: string[];
+    modelSelected?: string;
+    alternativesRejected?: Array<{ model: string; reason: string }>;
+  }): WitnessPayload {
+    const fa = options.candidateCount;
+    const fb = ROUTING_CRITERIA_CODES[options.routingCriteria ?? "hybrid"] ?? 4;
+    const fc = options.costRatio ?? 1000;
+    const [ts, ep] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "AI-ROUTE.2", fa, fb, fc, ts);
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    const payload: WitnessPayload = {
+      procedure_id: "AI-ROUTE.2",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: ep, fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = options.modelId ?? "routing-decision";
+      const ctx: Record<string, unknown> = {
+        provider: "routing-decision",
+        routing_criteria: options.routingCriteria ?? "hybrid",
+        candidate_count: options.candidateCount,
+      };
+      if (options.queryClassification) ctx.query_classification = options.queryClassification;
+      if (options.candidates) ctx.candidates = options.candidates;
+      if (options.modelSelected) ctx.model_selected = options.modelSelected;
+      if (options.alternativesRejected) ctx.alternatives_rejected = options.alternativesRejected;
+      payload.ai_context = ctx;
+    }
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  witnessPaymentAuthorization(options: {
+    authorizationDepth: number;
+    withinBudget: boolean;
+    spendRatio?: number;
+    modelId?: string;
+    budgetCeiling?: number;
+    cumulativeSpend?: number;
+    authorizationChain?: string[];
+    currency?: string;
+    paymentMethod?: string;
+  }): WitnessPayload {
+    const fa = options.authorizationDepth;
+    const fb = options.withinBudget ? 1.0 : 0.0;
+    const fc = options.spendRatio ?? 0;
+    const [ts, ep] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "AI-FIN.2", fa, fb, fc, ts);
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    const payload: WitnessPayload = {
+      procedure_id: "AI-FIN.2",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: ep, fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = options.modelId ?? "payment-authorization";
+      const ctx: Record<string, unknown> = {
+        provider: "payment-authorization",
+        authorization_depth: options.authorizationDepth,
+        within_budget: options.withinBudget,
+      };
+      if (options.budgetCeiling !== undefined) ctx.budget_ceiling = options.budgetCeiling;
+      if (options.cumulativeSpend !== undefined) ctx.cumulative_spend = options.cumulativeSpend;
+      if (options.authorizationChain) ctx.authorization_chain = options.authorizationChain;
+      if (options.currency) ctx.currency = options.currency;
+      if (options.paymentMethod) ctx.payment_method = options.paymentMethod;
+      payload.ai_context = ctx;
+    }
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  witnessSyntheticData(options: {
+    syntheticFraction: number;
+    maxGenerationDepth?: number;
+    contaminationCheck?: string;
+    modelId?: string;
+    datasetId?: string;
+    generatorModel?: string;
+    totalSamples?: number;
+    syntheticSamples?: number;
+    checkMethod?: string;
+  }): WitnessPayload {
+    const fa = options.syntheticFraction;
+    const fb = options.maxGenerationDepth ?? 1;
+    const fc = CONTAMINATION_CHECK_CODES[options.contaminationCheck ?? "not_run"] ?? 0;
+    const [ts, ep] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "AI-DATA.5", fa, fb, fc, ts);
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    const payload: WitnessPayload = {
+      procedure_id: "AI-DATA.5",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: ep, fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = options.modelId ?? "synthetic-data";
+      const ctx: Record<string, unknown> = {
+        provider: "synthetic-data",
+        synthetic_fraction_ppt: options.syntheticFraction,
+        contamination_check: options.contaminationCheck ?? "not_run",
+      };
+      if (options.datasetId) ctx.dataset_id = options.datasetId;
+      if (options.generatorModel) ctx.generator_model = options.generatorModel;
+      if (options.totalSamples !== undefined) ctx.total_samples = options.totalSamples;
+      if (options.syntheticSamples !== undefined) ctx.synthetic_samples = options.syntheticSamples;
+      if (options.checkMethod) ctx.check_method = options.checkMethod;
       payload.ai_context = ctx;
     }
     this._applyOperationalMetadata(payload, policyHash);

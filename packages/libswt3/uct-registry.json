@@ -5069,6 +5069,115 @@
       },
       "namespace": "AI"
     },
+    "AI-TEE.1": {
+      "procedure_id": "AI-TEE.1",
+      "parent_control": "AI-TEE",
+      "title": "Trusted Execution Environment Attestation",
+      "category": "AI",
+      "scope": "ai_governance",
+      "check_type": "AI_TEE_ATTESTATION",
+      "factors": {
+        "factor_a": {
+          "label": "tee_type",
+          "description": "TEE technology: 0=sev_snp, 1=tdx, 2=cca, 3=h100_cc, 4=nitro, 5=sgx, 6=custom.",
+          "regulatory_ref": "EU AI Act Art. 15; NIST AI 600-1"
+        },
+        "factor_b": {
+          "label": "attestation_verified",
+          "description": "Whether the TEE attestation report was cryptographically verified: 1.0=verified, 0.0=unverified.",
+          "regulatory_ref": "SOC 2 CC6.1"
+        },
+        "factor_c": {
+          "label": "policy_version",
+          "description": "Enclave security policy version (integer).",
+          "regulatory_ref": "NIST AI 600-1"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_b == 1",
+        "description": "PASS when TEE attestation is cryptographically verified. FAIL when attestation is unverified or absent."
+      },
+      "frameworks": {
+        "EU-AI-ACT": "Art.15",
+        "NIST-AI-600-1": "Section 5",
+        "SOC2": "CC6.1",
+        "ISO-42001": "A.6.2"
+      },
+      "namespace": "AI"
+    },
+    "AI-ROUTE.2": {
+      "procedure_id": "AI-ROUTE.2",
+      "parent_control": "AI-ROUTE",
+      "title": "Model Routing Decision Governance",
+      "category": "AI",
+      "scope": "ai_governance",
+      "check_type": "AI_ROUTING_DECISION",
+      "factors": {
+        "factor_a": {
+          "label": "candidate_count",
+          "description": "Number of candidate models considered by the routing layer.",
+          "regulatory_ref": "EU AI Act Art. 14; NIST AI RMF GOVERN 1.1"
+        },
+        "factor_b": {
+          "label": "routing_criteria",
+          "description": "Primary selection criterion: 0=cost, 1=latency, 2=capability, 3=compliance, 4=hybrid.",
+          "regulatory_ref": "SOC 2 CC6.1"
+        },
+        "factor_c": {
+          "label": "cost_ratio",
+          "description": "Cost of selected model relative to cheapest candidate (selected/cheapest * 1000). 1000 = cheapest selected.",
+          "regulatory_ref": "NIST AI RMF GOVERN 1.1"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_a >= 1",
+        "description": "PASS when at least one candidate model was evaluated. FAIL when routing occurs with zero candidates (blind routing)."
+      },
+      "frameworks": {
+        "EU-AI-ACT": "Art.14",
+        "SOC2": "CC6.1",
+        "NIST-AI-RMF": "GOVERN 1.1",
+        "ISO-42001": "A.6.1"
+      },
+      "namespace": "AI"
+    },
+    "AI-FIN.2": {
+      "procedure_id": "AI-FIN.2",
+      "parent_control": "AI-FIN",
+      "title": "Agent Payment Authorization",
+      "category": "AI",
+      "scope": "ai_governance",
+      "check_type": "AI_PAYMENT_AUTHORIZATION",
+      "factors": {
+        "factor_a": {
+          "label": "authorization_depth",
+          "description": "Delegation depth from human approver: 1=direct human, 2=one agent hop, 3+=multi-hop delegation.",
+          "regulatory_ref": "EU Digital Fairness Act Art. 26; PSD2/PSD3"
+        },
+        "factor_b": {
+          "label": "within_budget",
+          "description": "Whether the transaction is within the approved budget ceiling: 1.0=within, 0.0=exceeded.",
+          "regulatory_ref": "SR-11-7; CFTC"
+        },
+        "factor_c": {
+          "label": "spend_ratio",
+          "description": "Cumulative spend as fraction of budget ceiling (cumulative/ceiling * 1000). 0 if no ceiling.",
+          "regulatory_ref": "NIST AI RMF GOVERN 1.1"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_b == 1 && factor_a <= 3",
+        "description": "PASS when payment is within budget and delegation depth is 3 or fewer hops. FAIL when budget exceeded or delegation chain is too deep."
+      },
+      "frameworks": {
+        "EU-DFA": "Art.26",
+        "PSD2": "Art.97",
+        "CFTC": "Reg AT",
+        "SR-11-7": "III.B",
+        "NIST-AI-RMF": "GOVERN 1.1"
+      },
+      "namespace": "AI"
+    },
     "AI-HITL.1": {
       "procedure_id": "AI-HITL.1",
       "parent_control": "AI-HITL",

@@ -73,6 +73,8 @@ export { wrapGroq, isGroqClient, isGroqURL } from "./adapters/groq.js";
 export { wrapTogether, isTogetherClient, isTogetherURL } from "./adapters/together.js";
 export { wrapDeepSeek, isDeepSeekClient } from "./adapters/deepseek.js";
 export { wrapAzureOpenAI, isAzureOpenAIClient } from "./adapters/azure-openai.js";
+export { wrapOpenRouter, isOpenRouterURL } from "./adapters/openrouter.js";
+export { wrapGrok, isGrokURL } from "./adapters/grok.js";
 export { queryHardware, detectTopology, topologyCode, TOPOLOGY_CODES, queryTPM, parseTPMPcrOutput, ZERO_PCR_HASH, queryGoogleTPU, queryAmdRocm, queryAwsNeuron, queryIntelGaudi, queryPciFallback } from "./hardware.js";
 export type { GpuInfo, HardwareSnapshot, TPMSnapshot, PcrRegister, AcceleratorInfo, SiliconVendor } from "./hardware.js";
 export {

@@ -26,4 +26,10 @@ Adapters:
     mistral     - Mistral chat.complete/stream witness (V2 API)
     bedrock_guardrails - AWS Bedrock Guardrails apply_guardrail() witness (AI-GRD.1)
     strands     - AWS Strands Agent __call__ witness (duck-typed)
+    groq        - Groq via OpenAI-compatible API (auto-detected by URL)
+    together_ai - Together AI via OpenAI-compatible API (auto-detected by URL)
+    deepseek    - DeepSeek via OpenAI-compatible API (auto-detected by URL)
+    azure_openai - Azure OpenAI Service (auto-detected by client type)
+    openrouter  - OpenRouter proxy via OpenAI-compatible API (auto-detected by URL)
+    grok        - xAI Grok via OpenAI-compatible API (auto-detected by URL)
 """

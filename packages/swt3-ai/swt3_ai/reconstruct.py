@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
@@ -196,7 +197,7 @@ def _reconstruct_from_wal(
     last_seconds: Optional[int] = None,
 ) -> Reconstruction:
     """Reconstruct from local Write-Ahead Log."""
-    wal_path = Path(f"/tmp/swt3-wal/{tenant_id}.wal")
+    wal_path = Path(os.path.join(tempfile.gettempdir(), "swt3-wal", f"{tenant_id}.wal"))
     r = Reconstruction(
         query_type="cycle" if cycle_id else "agent" if agent_id else "fingerprint" if fingerprint else "range",
         query_id=cycle_id or agent_id or fingerprint or "local",

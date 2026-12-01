@@ -13,6 +13,25 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+### Why This Matters for JVM/Android
+
+Android agents are starting to spend money. When a Kotlin-based AI assistant initiates a purchase through Google Pay or an in-app transaction, AI-FIN.2 records the authorization chain from human budget approval through agent sub-delegation. AI-ROUTE.2 captures model selection decisions when your Android app routes between on-device and cloud models. AI-TEE.1 records TEE attestation for server-side enclaves (and eventually Android's own TEE via StrongBox). AI-DATA.5 documents synthetic data composition for on-device fine-tuning.
+
+The same `mintFingerprint` and `verifyFingerprint` primitives verify all four new procedure anchors. 196 frameworks in bundled crosswalks.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish at v8.4.0.
+
+---
+
 ## v8.3.0 -- 189-Framework Crosswalk Engine + Task Outcome Attestation
 
 Two changes in this release matter for JVM and Android teams.

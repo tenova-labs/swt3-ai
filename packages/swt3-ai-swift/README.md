@@ -14,6 +14,25 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+### Why This Matters
+
+AI-TEE.1 completes the edge-to-cloud trust chain that the Swift SDK started. The SDK already signs witness anchors using Apple's Secure Enclave -- hardware-backed keys that never leave the device. But when that on-device Core ML inference gets routed to a server-side model running inside AMD SEV-SNP or NVIDIA H100 Confidential Computing, there was no way to prove the server environment was sealed. AI-TEE.1 records TEE type, attestation verification status, and enclave policy version. Combined with the Secure Enclave signature on the original anchor, you now have hardware-bound evidence from device to cloud.
+
+Three additional procedures close gaps that matter for mobile and edge deployments: AI-ROUTE.2 records which model was selected when a request gets routed between on-device and cloud models. AI-FIN.2 traces the authorization chain when an AI agent initiates a payment (Apple Pay, x402, in-app purchase). AI-DATA.5 documents synthetic data composition for on-device fine-tuning.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 196 frameworks in bundled crosswalks, 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish.
+
+---
+
 ## v8.3.0 -- 189-Framework Crosswalk Engine + Task Outcome Attestation
 
 Two changes in this release matter for Apple platform teams.
@@ -22,7 +41,13 @@ Two changes in this release matter for Apple platform teams.
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- the multi-step on-device workflows that Apple apps actually execute. A health app that captures symptoms, runs a Core ML triage model, and presents a recommendation is one task with three steps. AI-TASK.1 binds the declared outcome to every step via a Merkle rollup signed by Secure Enclave. When an FDA auditor asks what happened inside a clinical decision, the evidence chain covers every step, not just the final output.
 
-**Also in this release:** Docker AI Governance crosswalk. Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+**Also in this release:** Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+
+### Container Governance
+
+On-device inference runs inside Apple's own sandbox. Cloud inference runs inside Docker containers with separate sandbox policies, hardware allocations, and signed images. Both are governance decisions that shape what a model can access. SWT3 now witnesses the cloud container layer the same way the Swift SDK witnesses on-device inference. A `witnessRuntimeContainment()` call records which sandbox policy was enforced. A `witnessHardware()` call records the GPU topology. Both produce anchors in the same Merkle tree as your Secure Enclave-signed on-device attestations.
+
+For Apple platform teams, this completes the edge-to-cloud evidence chain. Your iOS app witnesses the Core ML inference with `SWT3.mintFingerprint` and Secure Enclave signing. The cloud backend witnesses the container isolation and hardware topology. When an FDA auditor or EU AI Act assessor asks for end-to-end evidence -- from the device the patient held to the server that updated the model -- every layer is covered by one protocol. EU AI Act Article 15 (cybersecurity), the revised Product Liability Directive (software as product), and FDA AI/ML SaMD guidance all expect evidence at the infrastructure layer. Full code examples in the [Python SDK](https://pypi.org/project/swt3-ai/) and [TypeScript SDK](https://www.npmjs.com/package/@tenova/swt3-ai) READMEs. Crosswalk: [Docker AI Governance Crosswalk](https://sovereign.tenova.io/guides/docker-ai-governance-crosswalk.html)
 
 ---
 

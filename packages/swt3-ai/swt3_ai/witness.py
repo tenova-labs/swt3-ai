@@ -258,6 +258,11 @@ DISPOSAL_METHOD_CODES: Dict[str, int] = {"archived": 0, "destroyed": 1, "isolate
 RECOMMISSION_TYPE_CODES: Dict[str, int] = {"full_validation": 0, "shadow_mode": 1, "limited_scope": 2}
 LOCK_SCOPE_CODES: Dict[str, int] = {"weights_only": 0, "config_and_params": 1, "full_stack": 2}
 
+# ── Confidential Compute / Routing / Payment / Synthetic Data Codes (v8.4.0) ──
+TEE_TYPE_CODES: Dict[str, int] = {"sev_snp": 0, "tdx": 1, "cca": 2, "h100_cc": 3, "nitro": 4, "sgx": 5, "custom": 6}
+ROUTING_CRITERIA_CODES: Dict[str, int] = {"cost": 0, "latency": 1, "capability": 2, "compliance": 3, "hybrid": 4}
+CONTAMINATION_CHECK_CODES: Dict[str, int] = {"not_run": 0, "clean": 1, "contaminated": 2, "partial": 3}
+
 # ── NHI Governance Codes (v0.7.0) ────────────────────────────────────
 NHI_LIFECYCLE_EVENT_CODES: Dict[str, int] = {"issued": 1, "activated": 2, "suspended": 3, "expired": 4, "revoked": 5}
 NHI_ROTATION_REASON_CODES: Dict[str, int] = {"scheduled": 1, "compromise": 2, "policy": 3, "manual": 4}
@@ -1031,6 +1036,14 @@ class Witness:
                 from .adapters.azure_openai import wrap_azure_openai
                 return wrap_azure_openai(client, self)
             # Fallback: OpenAI SDK pointed at alternative providers
+            from .adapters.openrouter import is_openrouter_url
+            if is_openrouter_url(client):
+                from .adapters.openrouter import wrap_openrouter
+                return wrap_openrouter(client, self)
+            from .adapters.grok import is_grok_url
+            if is_grok_url(client):
+                from .adapters.grok import wrap_grok
+                return wrap_grok(client, self)
             from .adapters.groq import is_groq_url
             if is_groq_url(client):
                 from .adapters.groq import wrap_groq
@@ -7138,6 +7151,263 @@ class Witness:
                 ctx["config_hash"] = config_hash
             if lock_window_hours is not None:
                 ctx["lock_window_hours"] = lock_window_hours
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    # ── Confidential Compute, Routing, Payment, Synthetic Data (v8.4.0) ──
+
+    def witness_tee_attestation(
+        self,
+        tee_type: str,
+        attestation_verified: bool,
+        policy_version: int = 1,
+        *,
+        model_id: Optional[str] = None,
+        attestation_hash: Optional[str] = None,
+        policy_hash: Optional[str] = None,
+        enclave_measurement: Optional[str] = None,
+        inference_fingerprint: Optional[str] = None,
+    ) -> "WitnessPayload":
+        """Witness trusted execution environment attestation (AI-TEE.1).
+
+        Records that an AI inference ran inside a verified TEE with a valid
+        attestation report.  The attestation binds the hardware environment
+        to the specific inference, proving the model executed in a sealed
+        enclave with the declared policy.
+
+        EU AI Act Art. 15 (accuracy, robustness, cybersecurity),
+        NIST AI 600-1, SOC 2 CC6.1.
+
+        Args:
+            tee_type: TEE technology (sev_snp, tdx, cca, h100_cc, nitro, sgx, custom).
+            attestation_verified: Whether the TEE attestation report was
+                cryptographically verified.
+            policy_version: Enclave security policy version (integer).
+            model_id: AI model running inside the TEE.
+            attestation_hash: SHA-256 of the attestation report.
+            policy_hash: SHA-256 of the enclave security policy.
+            enclave_measurement: Platform-specific measurement (e.g., SEV-SNP
+                REPORT_DATA, TDX MRTD).
+            inference_fingerprint: SWT3 fingerprint of the inference that ran
+                inside this TEE session.
+
+        Returns:
+            WitnessPayload for the AI-TEE.1 anchor.
+        """
+        fa = float(TEE_TYPE_CODES.get(tee_type, 6))
+        fb = 1.0 if attestation_verified else 0.0
+        fc = float(policy_version)
+        payload = self._mint_and_sign("AI-TEE.1", fa, fb, fc)
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = model_id or "tee-attestation"
+            ctx: Dict[str, Any] = {
+                "provider": "tee-attestation",
+                "tee_type": tee_type,
+                "attestation_verified": attestation_verified,
+            }
+            if attestation_hash:
+                ctx["attestation_hash"] = attestation_hash
+            if policy_hash:
+                ctx["policy_hash"] = policy_hash
+            if enclave_measurement:
+                ctx["enclave_measurement"] = enclave_measurement
+            if inference_fingerprint:
+                ctx["inference_fingerprint"] = inference_fingerprint
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    def witness_routing_decision(
+        self,
+        candidate_count: int,
+        routing_criteria: str = "hybrid",
+        cost_ratio: int = 1000,
+        *,
+        model_id: Optional[str] = None,
+        query_classification: Optional[str] = None,
+        candidates: Optional[list] = None,
+        model_selected: Optional[str] = None,
+        alternatives_rejected: Optional[list] = None,
+    ) -> "WitnessPayload":
+        """Witness model routing decision (AI-ROUTE.2).
+
+        Records the decision layer where a gateway, router, or orchestrator
+        selects which model serves a request.  Captures the candidate pool,
+        selection criteria, and cost implications so auditors can verify
+        routing governance.
+
+        EU AI Act Art. 14 (human oversight), SOC 2 CC6.1,
+        NIST AI RMF GOVERN 1.1.
+
+        Args:
+            candidate_count: Number of candidate models considered.
+            routing_criteria: Primary selection criterion (cost, latency,
+                capability, compliance, hybrid).
+            cost_ratio: Cost of selected model relative to cheapest candidate,
+                expressed as integer (selected_cost / cheapest_cost * 1000).
+                1000 means cheapest was selected.
+            model_id: The model that was ultimately selected.
+            query_classification: How the query was classified for routing
+                (e.g., "simple", "complex", "safety-critical").
+            candidates: List of candidate model identifiers considered.
+            model_selected: Explicit model identifier chosen (if different
+                from model_id).
+            alternatives_rejected: List of rejected alternatives with reasons.
+
+        Returns:
+            WitnessPayload for the AI-ROUTE.2 anchor.
+        """
+        fa = float(candidate_count)
+        fb = float(ROUTING_CRITERIA_CODES.get(routing_criteria, 4))
+        fc = float(cost_ratio)
+        payload = self._mint_and_sign("AI-ROUTE.2", fa, fb, fc)
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = model_id or "routing-decision"
+            ctx: Dict[str, Any] = {
+                "provider": "routing-decision",
+                "routing_criteria": routing_criteria,
+                "candidate_count": candidate_count,
+            }
+            if query_classification:
+                ctx["query_classification"] = query_classification
+            if candidates:
+                ctx["candidates"] = candidates
+            if model_selected:
+                ctx["model_selected"] = model_selected
+            if alternatives_rejected:
+                ctx["alternatives_rejected"] = alternatives_rejected
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    def witness_payment_authorization(
+        self,
+        authorization_depth: int,
+        within_budget: bool,
+        spend_ratio: int = 0,
+        *,
+        model_id: Optional[str] = None,
+        budget_ceiling: Optional[float] = None,
+        cumulative_spend: Optional[float] = None,
+        authorization_chain: Optional[list] = None,
+        currency: Optional[str] = None,
+        payment_method: Optional[str] = None,
+    ) -> "WitnessPayload":
+        """Witness agent payment authorization (AI-FIN.2).
+
+        Records the authorization chain when an AI agent initiates or
+        approves a financial transaction.  Captures delegation depth
+        (1 = direct human approval, 2+ = agent sub-delegation), budget
+        compliance, and cumulative spend ratio.
+
+        EU Digital Fairness Act Art. 26, PSD2/PSD3,
+        CFTC (algorithmic trading), SR-11-7.
+
+        Args:
+            authorization_depth: Delegation depth (1 = direct human,
+                2 = one agent hop, 3+ = multi-hop delegation).
+            within_budget: Whether the transaction is within the approved
+                budget ceiling.
+            spend_ratio: Cumulative spend as fraction of ceiling, expressed
+                as integer (cumulative / ceiling * 1000).  0 if no ceiling.
+            model_id: AI agent or model initiating the payment.
+            budget_ceiling: Maximum approved spend amount.
+            cumulative_spend: Total spent so far under this authorization.
+            authorization_chain: Ordered list of authorizers from human
+                approver through agent delegates.
+            currency: ISO 4217 currency code (e.g., "USD", "EUR").
+            payment_method: Payment rail (e.g., "x402", "stripe", "wire").
+
+        Returns:
+            WitnessPayload for the AI-FIN.2 anchor.
+        """
+        fa = float(authorization_depth)
+        fb = 1.0 if within_budget else 0.0
+        fc = float(spend_ratio)
+        payload = self._mint_and_sign("AI-FIN.2", fa, fb, fc)
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = model_id or "payment-authorization"
+            ctx: Dict[str, Any] = {
+                "provider": "payment-authorization",
+                "authorization_depth": authorization_depth,
+                "within_budget": within_budget,
+            }
+            if budget_ceiling is not None:
+                ctx["budget_ceiling"] = budget_ceiling
+            if cumulative_spend is not None:
+                ctx["cumulative_spend"] = cumulative_spend
+            if authorization_chain:
+                ctx["authorization_chain"] = authorization_chain
+            if currency:
+                ctx["currency"] = currency
+            if payment_method:
+                ctx["payment_method"] = payment_method
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    def witness_synthetic_data(
+        self,
+        synthetic_fraction: int,
+        max_generation_depth: int = 1,
+        contamination_check: str = "not_run",
+        *,
+        model_id: Optional[str] = None,
+        dataset_id: Optional[str] = None,
+        generator_model: Optional[str] = None,
+        total_samples: Optional[int] = None,
+        synthetic_samples: Optional[int] = None,
+        check_method: Optional[str] = None,
+    ) -> "WitnessPayload":
+        """Witness synthetic data provenance (AI-DATA.5).
+
+        Records the synthetic composition of a training or evaluation dataset.
+        Captures the fraction of synthetic content, generation depth (how many
+        times synthetic data was used to generate more synthetic data), and
+        whether contamination checks were performed.
+
+        EU AI Act Art. 10 (data governance), California SB 1119,
+        NIST AI RMF MAP 2.3.
+
+        Args:
+            synthetic_fraction: Fraction of dataset that is synthetic,
+                expressed as parts per thousand (0-1000).
+            max_generation_depth: Maximum recursion depth of synthetic
+                generation (1 = first-generation, 2+ = synthetic-on-synthetic).
+            contamination_check: Contamination check result (not_run, clean,
+                contaminated, partial).
+            model_id: Model trained or evaluated on this dataset.
+            dataset_id: Identifier for the dataset.
+            generator_model: Model used to generate synthetic samples.
+            total_samples: Total number of samples in the dataset.
+            synthetic_samples: Number of synthetic samples.
+            check_method: Contamination detection method used.
+
+        Returns:
+            WitnessPayload for the AI-DATA.5 anchor.
+        """
+        fa = float(synthetic_fraction)
+        fb = float(max_generation_depth)
+        fc = float(CONTAMINATION_CHECK_CODES.get(contamination_check, 0))
+        payload = self._mint_and_sign("AI-DATA.5", fa, fb, fc)
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = model_id or "synthetic-data"
+            ctx: Dict[str, Any] = {
+                "provider": "synthetic-data",
+                "synthetic_fraction_ppt": synthetic_fraction,
+                "contamination_check": contamination_check,
+            }
+            if dataset_id:
+                ctx["dataset_id"] = dataset_id
+            if generator_model:
+                ctx["generator_model"] = generator_model
+            if total_samples is not None:
+                ctx["total_samples"] = total_samples
+            if synthetic_samples is not None:
+                ctx["synthetic_samples"] = synthetic_samples
+            if check_method:
+                ctx["check_method"] = check_method
             payload.ai_context = ctx
         self._enqueue_sampled(payload)
         return payload

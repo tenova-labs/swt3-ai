@@ -15,6 +15,42 @@ EU AI Act GPAI transparency obligations enforced since **August 2, 2026**. High-
 
 ---
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+Three new evidence gaps closed: TEE attestation for confidential computing, model routing governance for multi-model gateways, and agent payment authorization chains. Plus synthetic data provenance for the 60% of training data that is now machine-generated.
+
+The same `mint_fingerprint` and `verify_fingerprint` primitives verify all four new procedure anchors in Rails, Sidekiq, or any Ruby backend. No new API -- the existing verification surface covers every SWT3 anchor regardless of procedure type.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 196 frameworks in bundled crosswalks, 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish.
+
+---
+
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+### Why This Matters
+
+Ruby backends in fintech and e-commerce are the first place agent payment authorization hits production. When a Sidekiq worker processes an AI agent's purchase decision, the question is not whether the agent can pay -- it is whether anyone can prove the authorization chain from human budget approval through agent sub-delegation to the specific transaction. AI-FIN.2 creates that evidence. AI-ROUTE.2 records which model was selected and why. AI-TEE.1 proves the inference ran in a sealed enclave. AI-DATA.5 documents the synthetic composition of training data.
+
+The Ruby SDK's `mint_fingerprint` and `verify_fingerprint` primitives verify all four new procedure anchors with zero changes. 196 frameworks in bundled crosswalks cover SR-11-7, PSD2, EU AI Act, and CFTC from a single verification call.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| AI-TEE.1 | TEE attestation verification | EU AI Act Art. 15, NIST AI 600-1 |
+| AI-ROUTE.2 | Model routing decisions | EU AI Act Art. 14, NIST AI RMF GOVERN 1.1 |
+| AI-FIN.2 | Agent payment authorization | EU DFA Art. 26, PSD2, SR-11-7 |
+| AI-DATA.5 | Synthetic data provenance | EU AI Act Art. 10, CA SB 1119 |
+
+Also in this release: 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR first publish at v8.4.0.
+
+---
+
 ## v8.3.0 -- 189-Framework Crosswalk Engine + Task Outcome Attestation
 
 Two changes in this release matter for Ruby platform teams.
@@ -23,7 +59,13 @@ Two changes in this release matter for Ruby platform teams.
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- the multi-step Sidekiq jobs and background workflows that Ruby backends actually run. A fraud detection pipeline that pulls transaction history, runs three models, and renders a decision is one task with five steps. AI-TASK.1 binds the declared outcome to every step via a Merkle rollup, with cost tracking and completion status. When AI pricing shifts to per-task billing, the evidence chain shows exactly what happened inside each billing unit.
 
-**Also in this release:** Docker AI Governance crosswalk. Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+**Also in this release:** Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+
+### Container Governance
+
+Models run inside containers. Those containers have sandbox policies, hardware allocations, and signed images -- governance decisions that shape what a model can access before inference begins. SWT3 now witnesses these decisions. The Python and TypeScript SDKs provide `witness_runtime_containment()` to record which sandbox policy (gVisor, Kata, Firecracker, OpenShell, WASM) was enforced, and `witness_hardware()` to record the GPU topology the model ran on. Both produce anchors that land in the same Merkle tree as your Ruby `SWT3.mint_fingerprint` calls.
+
+For Rails backends, this means the evidence chain no longer stops at the application layer. Your Sidekiq worker witnesses the AI decision. The sandbox attestation witnesses the Docker runtime isolation. The hardware attestation witnesses the accelerators. When a compliance team exports a posture report, they see container governance alongside model governance -- one protocol, not scattered config file screenshots. EU AI Act Article 15 (cybersecurity), the revised Product Liability Directive (software as product), and SOC 2 CC6.1 (processing infrastructure controls) all require evidence at this layer. Full code examples in the [Python SDK](https://pypi.org/project/swt3-ai/) and [TypeScript SDK](https://www.npmjs.com/package/@tenova/swt3-ai) READMEs. Crosswalk: [Docker AI Governance Crosswalk](https://sovereign.tenova.io/guides/docker-ai-governance-crosswalk.html)
 
 ---
 

@@ -17,6 +17,104 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
+
+Three AI infrastructure shifts landed in production simultaneously, and none of them had an audit trail.
+
+Confidential computing went live. OpenAI shipped Private Inference alpha on November 25 -- the TEE attestation proves the hardware environment was sealed, but nothing binds that proof to what the model actually did inside. `witnessTeeAttestation()` closes that gap. It records the TEE type (SEV-SNP, TDX, CCA, H100 Confidential Computing, Nitro Enclaves, SGX), whether the attestation report was cryptographically verified, and the enclave policy version.
+
+Model routing is an ungoverned decision layer. IBM reports 1,600 agents per enterprise and 70% cannot govern them. `witnessRoutingDecision()` captures the candidate pool size, selection criteria, and cost ratio. Agents are spending money ($50M via x402 in nine months). `witnessPaymentAuthorization()` records the delegation depth, budget compliance, and cumulative spend ratio. And 60% of training data is now synthetic. `witnessSyntheticData()` records the synthetic fraction, generation depth, and contamination checks.
+
+### New Procedures
+
+| Procedure | What it records | Method |
+|-----------|----------------|--------|
+| AI-TEE.1 | TEE attestation verification | `witnessTeeAttestation()` |
+| AI-ROUTE.2 | Model routing decisions | `witnessRoutingDecision()` |
+| AI-FIN.2 | Agent payment authorization | `witnessPaymentAuthorization()` |
+| AI-DATA.5 | Synthetic data provenance | `witnessSyntheticData()` |
+
+```typescript
+import { Witness } from "@tenova/swt3-ai";
+
+const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+
+// Confidential computing: prove the enclave was sealed
+witness.witnessTeeAttestation({
+  teeType: "sev_snp",
+  attestationVerified: true,
+  policyVersion: 3,
+  modelId: "gpt-4o-private",
+  attestationHash: "a1b2c3...",
+  enclaveMeasurement: "MRTD:0x...",
+});
+
+// Routing governance: record why this model was selected
+witness.witnessRoutingDecision({
+  candidateCount: 5,
+  routingCriteria: "compliance",
+  costRatio: 1400,
+  modelId: "claude-sonnet-4-6",
+  queryClassification: "safety-critical",
+  candidates: ["gpt-4o", "claude-sonnet-4-6", "gemini-2.0", "llama-4", "mistral-large"],
+});
+
+// Agent payments: trace the authorization chain
+witness.witnessPaymentAuthorization({
+  authorizationDepth: 2,
+  withinBudget: true,
+  spendRatio: 450,
+  modelId: "payment-agent-v3",
+  budgetCeiling: 10000.0,
+  cumulativeSpend: 4500.0,
+  authorizationChain: ["cfo@acme.com", "procurement-agent-v2"],
+  currency: "USD",
+  paymentMethod: "x402",
+});
+
+// Synthetic data: document the training mix
+witness.witnessSyntheticData({
+  syntheticFraction: 600,
+  maxGenerationDepth: 2,
+  contaminationCheck: "clean",
+  modelId: "training-pipeline-v7",
+  datasetId: "ds-2026-q4",
+  generatorModel: "gpt-4o",
+  totalSamples: 100000,
+  syntheticSamples: 60000,
+});
+```
+
+### New Adapters
+
+Two new adapters join the 35 existing ones. Both are thin wrappers over the OpenAI proxy -- zero new dependencies.
+
+**OpenRouter** -- auto-detected when `baseURL` contains `api.openrouter.ai`:
+
+```typescript
+import OpenAI from "openai";
+import { Witness } from "@tenova/swt3-ai";
+
+const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+const client = new OpenAI({ baseURL: "https://api.openrouter.ai/v1", apiKey: "sk-or-..." });
+const witnessed = witness.wrap(client); // auto-detects OpenRouter, provider="openrouter"
+```
+
+**xAI Grok** -- auto-detected when `baseURL` hostname is `api.x.ai`:
+
+```typescript
+const client = new OpenAI({ baseURL: "https://api.x.ai/v1", apiKey: "xai-..." });
+const witnessed = witness.wrap(client); // auto-detects xAI, provider="xai"
+```
+
+### Also in This Release
+
+- 196 frameworks in crosswalks (7 new vendor crosswalks)
+- infra-witness GHCR first publish at v8.4.0 (multi-arch amd64+arm64)
+- 4 new fingerprint test vectors (81 total)
+
+---
+
 ## v8.3.0 -- Task Outcome Attestation + 189-Framework Crosswalk Engine
 
 Two things happened this release that change how platform teams think about AI governance.
@@ -58,7 +156,52 @@ const manualReceipt = await task.complete();
 
 9 task types, 5 outcome codes, 4 cost source trust levels. Clearing levels strip progressively: level 2 keeps only factors + merkle_root; level 3 keeps factors only. 65 tests across Python and TypeScript ensure cross-language parity.
 
-**Also in this release:** Docker AI Governance crosswalk. Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 404 compliance guides. Container governance procedures seeded with verdict rules.
+**Also in this release:** Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 404 compliance guides.
+
+### Container Governance
+
+Your model does not run in the air. It runs inside a container, behind a sandbox policy, on specific hardware, with an image somebody built from a base layer somebody else published. Every one of those layers is a governance decision that happened before inference. SWT3 now witnesses them.
+
+Two calls cover the most common container governance scenarios:
+
+```typescript
+import { Witness } from "@tenova/swt3-ai";
+
+const witness = new Witness({ endpoint: "https://sovereign.tenova.io", apiKey: "axm_live_..." });
+
+// 1. Witness that the sandbox policy was enforced during this observation window.
+//    Works with gVisor, Kata, Firecracker, OpenShell, WASM -- any OCSF-compatible runtime.
+witness.witnessRuntimeContainment({
+  runtimeType: "gvisor",                     // which sandbox
+  policyHash: "sha256:e5f6a7b8...",          // hash of the active policy file
+  violationCount: 0,                         // violations observed in this window
+  observationWindowMs: 3_600_000,            // 1 hour
+  ocsfEventCount: 14_208,                    // total events the sandbox processed
+});
+// -> SWT3 anchor for AI-SHELL.1 (Runtime Containment Attestation)
+
+// 2. Witness what hardware the model is actually running on.
+//    Call once at service startup, not per-inference. Auto-detects GPUs.
+witness.witnessHardware();
+// -> SWT3 anchor for AI-HW.1 (Declared Hardware Interface)
+//    Records accelerator count, topology, silicon vendor.
+//    If you declared "8x H100 NVL" in your deployment spec, this proves it.
+```
+
+Each call produces an SWT3 anchor that lands in the same ledger and Merkle tree as your inference witnesses. Your Vercel AI SDK integration wraps the model call. These calls wrap the container. When your compliance team exports a posture report, the sandbox enforcement and hardware attestation appear alongside the model decisions -- one evidence chain from container to inference.
+
+**Why this exists:** Regulators are starting to ask about the runtime, not just the model. EU AI Act Article 15 requires cybersecurity measures proportionate to risk, which includes container isolation. The revised Product Liability Directive treats the software that shipped your model as part of the product. SOC 2 CC6.1 expects logical access controls around processing infrastructure. These are not hypothetical requirements -- they are live or enforceable within 12 months.
+
+| Procedure | What it records | Method |
+|-----------|----------------|--------|
+| `AI-SHELL.1` | Sandbox policy enforcement over an observation window | `witnessRuntimeContainment()` |
+| `AI-HW.1` | GPU/accelerator topology and health at startup | `witnessHardware()` |
+| `AI-GRD.1` | MCP Gateway allow/deny decisions | `witnessGuardrail()` |
+| `HBOM-SBOM.1` | Container image SBOM and signing status | `witnessHardwareInventory()` |
+
+For container orchestration events that happen outside your application code -- ECS task launches, Kubernetes pod scheduling, image pulls -- the [`swt3-infra-witness`](https://github.com/tenova-labs/swt3-infra-witness) Go binary witnesses them from CloudTrail and audit logs without any SDK integration.
+
+Full crosswalk: [Docker AI Governance Crosswalk](https://sovereign.tenova.io/guides/docker-ai-governance-crosswalk.html)
 
 ---
 

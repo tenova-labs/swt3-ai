@@ -37,7 +37,7 @@ Guides: [IBM Granite Adapter](https://sovereign.tenova.io/guides/ibm-granite-wat
 # Local mode -- anchors emit as structured JSON to stdout
 helm install swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 0.7.8
 
-# Cloud mode -- anchors flush to the SWT3 clearing house
+# Cloud mode -- anchors flush to the SWT3 cloud endpoint
 helm install swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 0.7.8 \
   --set config.mode=cloud \
   --set cloud.apiKey=axm_YOUR_KEY \
@@ -48,14 +48,14 @@ helm install swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 0.7.8 
 
 ```
 Node boot --> DaemonSet pod starts --> queryHardware() discovers accelerators
---> mintFingerprint() creates AI-HW.1 anchor --> emit to stdout or clearing house
+--> mintFingerprint() creates AI-HW.1 anchor --> emit to stdout or cloud endpoint
 --> repeat every interval (default: 1 hour)
 ```
 
 **Local mode** (default): Anchors print as structured JSON to stdout. Scrape
 with Fluentd, Promtail, or any log pipeline. Filter: `jq 'select(.swt3_witness == true)'`
 
-**Cloud mode**: Anchors flush directly to the SWT3 clearing house via the
+**Cloud mode**: Anchors flush directly to the SWT3 cloud endpoint via the
 `Witness` class from `@tenova/swt3-ai`. Requires an API key and tenant ID.
 
 ## Silicon Coverage
@@ -73,12 +73,12 @@ with Fluentd, Promtail, or any log pipeline. Filter: `jq 'select(.swt3_witness =
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `config.mode` | `local` | `local` (stdout) or `cloud` (clearing house) |
+| `config.mode` | `local` | `local` (stdout) or `cloud` (cloud endpoint) |
 | `config.interval` | `3600` | Seconds between attestation cycles |
 | `config.clearingLevel` | `1` | 0=analytics, 1=standard, 2=sensitive, 3=classified |
 | `config.agentId` | auto | Agent identity tag (auto-generates from pod hostname) |
 | `config.healthPort` | `9090` | Health endpoint port |
-| `cloud.apiKey` | `""` | API key for clearing house (required in cloud mode) |
+| `cloud.apiKey` | `""` | API key for cloud endpoint (required in cloud mode) |
 | `cloud.tenantId` | `""` | Tenant ID (required in cloud mode) |
 | `cloud.signingKey` | `""` | HMAC-SHA256 signing key (optional) |
 | `cloud.endpoint` | `https://sovereign.tenova.io` | Clearing house URL |
