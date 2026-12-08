@@ -4111,7 +4111,7 @@
       }
     },
     "AI-GRD.1": {
-      "title": "Guardrail Enforcement — Required Safety Filters Active",
+      "title": "Guardrail Enforcement \u2014 Required Safety Filters Active",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.9(2)(a)",
@@ -4168,7 +4168,7 @@
       }
     },
     "AI-GRD.2": {
-      "title": "Content Safety Filter — Output Classification Passed",
+      "title": "Content Safety Filter \u2014 Output Classification Passed",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.15(3)",
@@ -4505,7 +4505,7 @@
       }
     },
     "AI-INF.1": {
-      "title": "Inference Provenance — Prompt/Response Hash Capture",
+      "title": "Inference Provenance \u2014 Prompt/Response Hash Capture",
       "namespace": "AI",
       "frameworks": {
         "CO-SB-26-189": "6-1-1706",
@@ -4569,7 +4569,7 @@
       }
     },
     "AI-INF.2": {
-      "title": "Inference Latency — Response Time Within Threshold",
+      "title": "Inference Latency \u2014 Response Time Within Threshold",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.12(2)",
@@ -4726,7 +4726,7 @@
       }
     },
     "AI-MDL.1": {
-      "title": "Model Weight Integrity — Deployed Hash Matches Approved",
+      "title": "Model Weight Integrity \u2014 Deployed Hash Matches Approved",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.9(4)(a)",
@@ -4773,7 +4773,7 @@
       }
     },
     "AI-MDL.2": {
-      "title": "Model Version Tracking — Version Identifier Recorded",
+      "title": "Model Version Tracking \u2014 Version Identifier Recorded",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.12(2)(b)",
@@ -5995,13 +5995,15 @@
       }
     },
     "AI-INCIDENT.2": {
-      "title": "Incident Response Testing",
+      "title": "Incident Response Clock",
       "namespace": "AI",
       "frameworks": {
-        "EU-AI-ACT": "Art.9(9)",
-        "NIST-800-53": "IR-3",
-        "NIST-AI-RMF": "MANAGE 3.1",
-        "NERC-CIP": "CIP-008-6 R2"
+        "EU-CRA": "Art.14",
+        "GDPR": "Art.33",
+        "NY-RAISE": "Section 5",
+        "CIRCIA": "Section 2242",
+        "VIETNAM-AI-LAW": "Art.134",
+        "NIST-800-53": "IR-6"
       }
     },
     "AI-SEC.3": {
@@ -6134,6 +6136,54 @@
         "NIST-SP800-239": "SP 800-239",
         "APPLE-ON-DEVICE": "Hardware Bill of Materials",
         "HUAWEI-PANGU": "Hardware Bill of Materials"
+      }
+    },
+    "AI-ORBIT.1": {
+      "title": "Orbital Compute Attestation",
+      "namespace": "AI",
+      "frameworks": {
+        "EU-AI-ACT": "Art.2",
+        "OUTER-SPACE-TREATY": "Art.VIII",
+        "FCC": "DA 26-1273",
+        "ITU-RR": "Art.22",
+        "NIST-AI-RMF": "GOVERN 1.1"
+      }
+    },
+    "AI-REDTEAM.2": {
+      "title": "Independent Safety Evaluation",
+      "namespace": "AI",
+      "frameworks": {
+        "EU-AI-ACT": "Art.9/15",
+        "GPAI-COP": "Section 3",
+        "IL-SB-315": "AISMA",
+        "ISO-42001": "A.6.2.3",
+        "NIST-AI-RMF": "MEASURE 2.5"
+      }
+    },
+    "HCF-DX.1": {
+      "title": "Diagnostic Accountability",
+      "namespace": "HCF",
+      "frameworks": {
+        "EU-AI-ACT": "Annex III.1(a)",
+        "FDA-21CFR11": "11.10(a)",
+        "FDA-21CFR820": "820.30(g)",
+        "FDA-SAMD": "510(k) Clinical Validation",
+        "HIPAA": "164.312(b)",
+        "JCAHO-RUAIH": "Monitoring and Validation",
+        "ISO-42001": "A.7.4"
+      }
+    },
+    "HCF-RX.1": {
+      "title": "Prescription Safety",
+      "namespace": "HCF",
+      "frameworks": {
+        "EU-AI-ACT": "Annex III.1(a)",
+        "FDA-21CFR11": "11.10(a)",
+        "FDA-21CFR820": "820.30(f)",
+        "HIPAA": "164.312(c)(1)",
+        "JCAHO-NPSG": "03.05.01",
+        "DSCSA": "Drug Supply Chain Security",
+        "EU-FMD": "Falsified Medicines Directive"
       }
     }
   },
@@ -7519,6 +7569,16 @@
       ],
       "Art.9(7)": [
         "AI-REDTEAM.1"
+      ],
+      "Art.2": [
+        "AI-ORBIT.1"
+      ],
+      "Art.9/15": [
+        "AI-REDTEAM.2"
+      ],
+      "Annex III.1(a)": [
+        "HCF-DX.1",
+        "HCF-RX.1"
       ]
     },
     "EU-BATTERY-REG": {
@@ -7566,6 +7626,9 @@
       ],
       "Art.10(12)": [
         "HBOM-LIFE.1"
+      ],
+      "Art.14": [
+        "AI-INCIDENT.2"
       ]
     },
     "EU-DFA": {
@@ -8653,6 +8716,9 @@
       ],
       "Art.6/7": [
         "AI-CONSENT.1"
+      ],
+      "Art.33": [
+        "AI-INCIDENT.2"
       ]
     },
     "GOOGLE-GEMINI": {
@@ -8899,6 +8965,9 @@
         "AI-AUDIT.1",
         "AI-INCIDENT.1",
         "AI-VIO.1"
+      ],
+      "AISMA": [
+        "AI-REDTEAM.2"
       ]
     },
     "IN-DPDPA": {
@@ -9106,7 +9175,8 @@
         "AI-CHR.1"
       ],
       "A.6.2.3": [
-        "AI-DUALUSE.1"
+        "AI-DUALUSE.1",
+        "AI-REDTEAM.2"
       ],
       "A.6.2.4": [
         "AI-BASE.1",
@@ -9193,6 +9263,9 @@
       ],
       "A.8.1": [
         "AI-MCP.5"
+      ],
+      "A.7.4": [
+        "HCF-DX.1"
       ]
     },
     "ISO-42006": {
@@ -10081,6 +10154,9 @@
       ],
       "IA-9": [
         "AI-MCP.5"
+      ],
+      "IR-6": [
+        "AI-INCIDENT.2"
       ]
     },
     "NIST-AGENT-PROFILE": {
@@ -10195,7 +10271,8 @@
         "AI-DUALUSE.1",
         "AI-GOV.1",
         "AI-HITL.1",
-        "AI-METAGOV.1"
+        "AI-METAGOV.1",
+        "AI-ORBIT.1"
       ],
       "GOVERN 1.2": [
         "AI-ENV.1",
@@ -10341,7 +10418,8 @@
         "AI-METAGOV.8",
         "AI-PERF.1",
         "AI-RAG.2",
-        "AI-SKILL.2"
+        "AI-SKILL.2",
+        "AI-REDTEAM.2"
       ],
       "MEASURE 2.6": [
         "AI-BASE.1",
@@ -11750,6 +11828,61 @@
         "AI-SKILL.2",
         "AI-TOOL.1",
         "AI-VIO.1"
+      ]
+    },
+    "OUTER-SPACE-TREATY": {
+      "Art.VIII": [
+        "AI-ORBIT.1"
+      ]
+    },
+    "FCC": {
+      "DA 26-1273": [
+        "AI-ORBIT.1"
+      ]
+    },
+    "ITU-RR": {
+      "Art.22": [
+        "AI-ORBIT.1"
+      ]
+    },
+    "GPAI-COP": {
+      "Section 3": [
+        "AI-REDTEAM.2"
+      ]
+    },
+    "NY-RAISE": {
+      "Section 5": [
+        "AI-INCIDENT.2"
+      ]
+    },
+    "CIRCIA": {
+      "Section 2242": [
+        "AI-INCIDENT.2"
+      ]
+    },
+    "VIETNAM-AI-LAW": {
+      "Art.134": [
+        "AI-INCIDENT.2"
+      ]
+    },
+    "JCAHO-RUAIH": {
+      "Monitoring and Validation": [
+        "HCF-DX.1"
+      ]
+    },
+    "JCAHO-NPSG": {
+      "03.05.01": [
+        "HCF-RX.1"
+      ]
+    },
+    "DSCSA": {
+      "Drug Supply Chain Security": [
+        "HCF-RX.1"
+      ]
+    },
+    "EU-FMD": {
+      "Falsified Medicines Directive": [
+        "HCF-RX.1"
       ]
     }
   },

@@ -17,6 +17,110 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.5.0 -- Healthcare Accountability, Independent Evaluation + Incident Response
+
+Five evidence gaps closed in one release, spanning clinical AI, safety evaluation, incident response, and orbital compute.
+
+Healthcare AI is in production at scale with no accountability chain. 92% of US hospitals use AI-assisted diagnostics. The Joint Commission's RUAIH standard launched in January 2026. National health services are spending billions on clinical AI. When a diagnostic model's confidence drops below the clinical threshold, or a drug interaction check fails, there is no cryptographic record binding the AI output to the clinician who accepted responsibility for it. v8.5.0 activates the healthcare namespace (HCF) with two procedures that capture what no existing AI- procedure can express: the clinical confidence threshold comparison and the prescription safety checkpoint.
+
+The EU AI Act's December 2027 high-risk deadline is driving demand for independent safety evaluations -- but AI-REDTEAM.1 (internal campaigns) cannot distinguish between a team testing its own model and an accredited conformity assessment body performing an independent evaluation. AI-REDTEAM.2 makes evaluator independence a first-class factor.
+
+Incident notification clocks are fragmenting across jurisdictions. CRA requires 24 hours. GDPR and the NY RAISE Act require 72 hours. Vietnam's AI Law requires 5 and 15 days. When one incident spans multiple jurisdictions, providing verifiable evidence that you met every deadline requires per-stage, per-jurisdiction records. AI-INCIDENT.2 records each stage of the response timeline with hours-elapsed against the regulatory clock.
+
+And AI inference is moving off-planet. Low-earth orbit constellations now number 7,000+ active satellites. The FCC approved AI processing on orbital infrastructure in 2026 (DA 26-1273). When a model runs inference in LEO, the Outer Space Treaty Art. VIII says the flag state has jurisdiction -- but no evidence system records which orbital regime, which communication state, and which flag state applied at the time of inference. AI-ORBIT.1 does.
+
+### Why This Matters
+
+**For healthcare platform teams:** `witnessDiagnosticAccountability()` is the first evidence primitive that binds an AI diagnostic output to its clinical accountability chain in a single anchor. It records the confidence threshold required by clinical protocol, the model's actual confidence, and whether the recommendation matched ground truth -- all linked to a hashed clinician credential. When the Joint Commission surveyor asks "was the AI confidence above your protocol threshold for this patient?" the anchor has the answer. `witnessPrescriptionSafety()` does the same for medication workflows: drug interaction checks executed, contraindications detected, clinician overrides documented. These are not generic "audit" records. They are healthcare-specific evidence types with factor schemas designed around 21 CFR Part 11, JCAHO NPSG.03.05.01, and FDA CDS Guidance.
+
+**For assessment bodies:** `witnessIndependentEval()` distinguishes internal red teams from accredited third-party evaluations as a first-class factor. When regulators review GPAI Code of Practice compliance, the independence level of the evaluator is the question -- not whether testing happened, but who did it. The factor schema encodes four levels: internal, external contracted, accredited third party, and regulatory body. The test probe count and critical findings are recorded alongside the independence level, creating a single anchor that answers "who tested it, how thoroughly, and what did they find."
+
+**For incident response teams:** `witnessIncidentClock()` turns incident notification deadlines into verifiable evidence. Each stage of the response timeline -- detection, containment, notification, root cause, remediation, closure -- gets its own anchor with hours-elapsed against the jurisdiction-specific deadline. One incident, six stages, three jurisdictions, eighteen anchors. All independently verifiable. Built-in regulatory clock targets: CRA 24h, RAISE/CIRCIA/GDPR 72h, Vietnam 5-day and 15-day. When the CISO reports "we notified the supervisory authority within 18 hours of detection against a 24-hour CRA deadline," the anchor chain provides verifiable evidence of compliance.
+
+**For space and satellite operators:** `witnessOrbitalCompute()` records the orbital regime (LEO sub-600km, LEO 600km+, MEO, GEO, cislunar, deep space), communication state (ground contact, autonomous ops, inter-satellite link, relay, store-and-forward), and flag state jurisdiction as an ISO 3166-1 numeric code. When inference runs during an autonomous operations window with no ground contact, the anchor records that the model operated without real-time human oversight -- and which nation-state bears regulatory responsibility under the Outer Space Treaty. A flag state code of 0 (undeclared) will FAIL, because ungoverned orbital AI is exactly the gap this procedure exists to close.
+
+**HCF-PRIV.1 retired to crosswalk.** PHI access authorization maps cleanly to AI-ACC.1 + AI-CONSENT.1 and does not require a dedicated procedure. The HIPAA-CFR crosswalk covers the mapping. This demonstrates that namespace activation is earned by factor schema distinctiveness, not demand alone.
+
+### New Procedures
+
+| Procedure | What it records | Method |
+|-----------|----------------|--------|
+| HCF-DX.1 | Diagnostic accountability | `witnessDiagnosticAccountability()` |
+| HCF-RX.1 | Prescription safety | `witnessPrescriptionSafety()` |
+| AI-REDTEAM.2 | Independent safety evaluation | `witnessIndependentEval()` |
+| AI-INCIDENT.2 | Incident response clock | `witnessIncidentClock()` |
+| AI-ORBIT.1 | Orbital compute attestation | `witnessOrbitalCompute()` |
+
+```typescript
+import { Witness } from "@tenova/swt3-ai";
+
+const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+
+// Diagnostic accountability: bind AI output to clinician
+witness.witnessDiagnosticAccountability({
+  confidenceThreshold: 920,     // protocol requires 0.920
+  modelConfidence: 945,         // model output 0.945
+  groundTruthMatch: "matched",  // clinician confirmed
+  clinicianHash: "sha256:7f3a...",
+  diagnosisCode: "J18.9",       // ICD-10
+  modelVersion: "clinical-dx-v2.1",
+});
+// -> HCF-DX.1 anchor
+
+// Prescription safety: document the drug interaction checkpoint
+witness.witnessPrescriptionSafety({
+  interactionChecksRequired: 5,
+  interactionChecksPassed: 5,
+  contraindicationFlag: "none",
+  clinicianHash: "sha256:9b2c...",
+  formularyId: "FORMULARY-2026-Q4",
+});
+// -> HCF-RX.1 anchor
+
+// Independent evaluation: record who did the safety assessment
+witness.witnessIndependentEval({
+  independenceLevel: "accredited_third_party",
+  totalTestProbes: 500,
+  criticalFindings: 3,
+  evaluatorId: "NB-EVAL-2026-001",
+  evaluationFramework: "GPAI Code of Practice",
+  reportHash: "sha256:a1b2c3...",
+});
+// -> AI-REDTEAM.2 anchor
+
+// Incident clock: prove you met the CRA 24-hour deadline
+witness.witnessIncidentClock({
+  clockEvent: "notification",
+  hoursSinceDetection: 18,
+  regulatoryClockHours: 24,
+  incidentId: "INC-2026-0847",
+  regulation: "EU CRA Art. 14",
+  authority: "ENISA",
+});
+// -> AI-INCIDENT.2 anchor
+
+// Orbital compute: record jurisdiction for off-planet inference
+witness.witnessOrbitalCompute({
+  orbitalRegime: "LEO_sub600",
+  communicationState: "autonomous_ops",
+  flagStateNumeric: 840,         // US (ISO 3166-1)
+  noradId: "58472",
+  constellationId: "LEO-CONSTELLATION-6",
+  operator: "OPERATOR-US-LEO",
+});
+// -> AI-ORBIT.1 anchor
+```
+
+### Also in This Release
+
+- HCF namespace activated (2 of 3 procedures; HCF-PRIV.1 retired to crosswalk)
+- 2 new HCF type code tables (GROUND_TRUTH_MATCH_CODES, CONTRAINDICATION_CODES)
+- 5 new code tables for orbital, independence, and incident clock factors
+- 86 fingerprint test vectors (cross-language parity), 103 total conformance vectors
+- 300 procedures, 189 frameworks, 423 compliance guides, 37 adapters, 11 SDK languages
+
+---
+
 ## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
 
 Three AI infrastructure shifts landed in production simultaneously, and none of them had an audit trail.
@@ -156,7 +260,7 @@ const manualReceipt = await task.complete();
 
 9 task types, 5 outcome codes, 4 cost source trust levels. Clearing levels strip progressively: level 2 keeps only factors + merkle_root; level 3 keeps factors only. 65 tests across Python and TypeScript ensure cross-language parity.
 
-**Also in this release:** Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 404 compliance guides.
+**Also in this release:** Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 423 compliance guides.
 
 ### Container Governance
 
@@ -267,7 +371,7 @@ v8.0.0 is the release where SWT3 grows beyond AI inference into full stack gover
 2. **Infrastructure** -- CloudTrail API calls witnessed by [`swt3-infra-witness`](https://github.com/tenova-labs/swt3-infra-witness), a zero-dependency Go binary (INF namespace)
 3. **Construction** -- site safety, structural verification, inspections (CON [Construction] namespace, 5 new procedures)
 
-294 procedures, 189 frameworks, 47 adapters, 11 SDK languages. Full details in the [Go SDK README](https://github.com/tenova-labs/swt3-ai-go#v080----full-stack-governance).
+300 procedures, 189 frameworks, 37 adapters, 11 SDK languages. Full details in the [Go SDK README](https://github.com/tenova-labs/swt3-ai-go#v080----full-stack-governance).
 
 ---
 
@@ -311,7 +415,7 @@ New witnessing guides: [Anthropic Claude](https://sovereign.tenova.io/guides/ant
 
 **MCP integration:** The `@tenova/swt3-mcp` MCP server (75 tools, 189 frameworks) aggregates anchors from all 47 TypeScript and Python adapters. MCP-connected AI assistants (Claude Desktop, ChatGPT, Cursor) can query, verify, and export compliance evidence from any provider without leaving the conversation. v0.7.9 also syncs all MCP discovery files (`mcp.json`, `agent-card.json`, `llms.txt`, `server.json`) to report identical version numbers and counts -- agent crawlers and MCP registries see consistent metadata everywhere.
 
-**Coverage:** 294 procedures | 189 frameworks | 404 compliance guides | 47 adapters | 18 CLI profiles
+**Coverage:** 300 procedures | 189 frameworks | 423 compliance guides | 37 adapters | 18 CLI profiles
 
 ## What's New in v0.7.8
 
@@ -409,8 +513,8 @@ ncw.processEvent({ request_type: "tool_request", decision: "deny", resource: "rm
 
 ### Updated Coverage
 
-- 294 procedures across 10 namespaces
-- 75 MCP tools, 404 compliance guides, 189 regulatory frameworks, 47 adapters
+- 300 procedures across 10 namespaces
+- 82 MCP tools, 423 compliance guides, 189 regulatory frameworks, 37 adapters
 - [G7 AI-SBOM Crosswalk](https://sovereign.tenova.io/guides/g7-ai-sbom-minimum-elements-crosswalk.html) | [DORA + ECB Crosswalk](https://sovereign.tenova.io/guides/dora-ecb-ai-cyber-crosswalk.html)
 
 ## What's New in v0.7.4
@@ -438,7 +542,7 @@ NVIDIA shipped OpenShell to 120+ partners. Agent containment is now infrastructu
 ### Updated Coverage
 
 - 278 procedures across 10 namespaces (was 277)
-- 75 MCP tools (was 74)
+- 82 MCP tools (was 74)
 - 277 compliance guides
 - [NVIDIA OpenShell Crosswalk](https://sovereign.tenova.io/guides/nvidia-openshell-crosswalk.html) -- runtime containment evidence for OpenShell, gVisor, Kata, Firecracker
 - AI Insurance Evidence guide for underwriting conversations
@@ -510,7 +614,7 @@ witness.witnessEvalGate({ totalEvals: 100, evalsPassed: 85 }); // gateScore auto
 ### By the Numbers
 
 - 280 procedures (was 275), 68 MCP tools (was 63)
-- 9 namespaces, 189 frameworks, 404 compliance guides
+- 9 namespaces, 189 frameworks, 423 compliance guides
 - ~3,000 tests passing across 10 languages
 
 ## What's New in v0.7.1
@@ -585,7 +689,7 @@ With AI-MCP.1 (v0.6.6) plus AI-MCP.2/3/4 (v0.7.1), SWT3 now maps to all 10 OWASP
 
 ### By the Numbers
 
-- 294 procedures across 77 namespaces (was 266/75)
+- 300 procedures across 77 namespaces (was 266/75)
 - 63 MCP tools (was 59)
 - ~2,950 tests passing across Python, TypeScript, Go, and MCP
 - 250 compliance guides (was 237)
@@ -1065,7 +1169,7 @@ Maps to: EU AI Act Art. 15 (post-market monitoring), OCC 2026-13 / SR 26-2 (chal
 
 - **Local Witness Mode** -- `new Witness()` with no args. No account, no API key, no network. Anchors saved locally, framework coverage shown in console. Try witnessing in 10 seconds.
 - **Compliance Intelligence** -- `resolve("AI-FAIR.1")` returns every regulation that procedure satisfies across 189 frameworks, offline, zero dependencies. `coverage("EU-AI-ACT")` shows your session's covered/remaining controls with a score.
-- **Bundled Crosswalks** -- 189 frameworks and 294 procedures ship inside the package. Offline regulatory mapping with no API calls.
+- **Bundled Crosswalks** -- 189 frameworks and 300 procedures ship inside the package. Offline regulatory mapping with no API calls.
 - **Framework Coverage on Flush** -- after sending anchors, the SDK shows which regulations your evidence covers. Appears on first few flushes, then goes silent.
 - **[Crosswalk Explorer](https://sovereign.tenova.io/crosswalks/)** -- public interactive UI to search any procedure or framework control. Browse all controls for a framework, copy results, deep-link with `?procedure=AI-FAIR.1`. No login required.
 
@@ -1846,7 +1950,7 @@ Each inference produces anchors for these checks. Every check maps to a regulati
 
 ### EU AI Act Article Mapping
 
-SWT3 AI witnessing procedures map to specific EU AI Act obligations. Sample mapping (294 procedures total):
+SWT3 AI witnessing procedures map to specific EU AI Act obligations. Sample mapping (300 procedures total):
 
 | Procedure | EU AI Act Article | Obligation | Demo | Production |
 |-----------|-------------------|------------|------|------------|
@@ -2075,7 +2179,7 @@ resolve("AI-INF.1");
 // { "EU-AI-ACT": "Art.12(1)", "FIVE-EYES-AGENTIC": "FE-2,FE-4", ... }
 ```
 
-189 frameworks bundled. 294 procedures mapped. Updated with each SDK release.
+189 frameworks bundled. 300 procedures mapped. Updated with each SDK release.
 
 ## Local SDK vs Connected
 

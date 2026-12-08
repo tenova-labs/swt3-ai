@@ -528,7 +528,7 @@
     "AI-GRD.1": {
       "procedure_id": "AI-GRD.1",
       "parent_control": "AI-GRD",
-      "title": "Guardrail Enforcement — Required Safety Filters Active",
+      "title": "Guardrail Enforcement \u2014 Required Safety Filters Active",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_GUARDRAIL_ENFORCEMENT",
@@ -566,7 +566,7 @@
     "AI-GRD.2": {
       "procedure_id": "AI-GRD.2",
       "parent_control": "AI-GRD",
-      "title": "Content Safety Filter — Output Classification Passed",
+      "title": "Content Safety Filter \u2014 Output Classification Passed",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_CONTENT_SAFETY",
@@ -602,7 +602,7 @@
     "AI-INF.1": {
       "procedure_id": "AI-INF.1",
       "parent_control": "AI-INF",
-      "title": "Inference Provenance — Prompt/Response Hash Capture",
+      "title": "Inference Provenance \u2014 Prompt/Response Hash Capture",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_INFERENCE_PROVENANCE",
@@ -639,7 +639,7 @@
     "AI-INF.2": {
       "procedure_id": "AI-INF.2",
       "parent_control": "AI-INF",
-      "title": "Inference Latency — Response Time Within Threshold",
+      "title": "Inference Latency \u2014 Response Time Within Threshold",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_INFERENCE_LATENCY",
@@ -675,7 +675,7 @@
     "AI-MDL.1": {
       "procedure_id": "AI-MDL.1",
       "parent_control": "AI-MDL",
-      "title": "Model Weight Integrity — Deployed Hash Matches Approved",
+      "title": "Model Weight Integrity \u2014 Deployed Hash Matches Approved",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_MODEL_INTEGRITY",
@@ -715,7 +715,7 @@
     "AI-MDL.2": {
       "procedure_id": "AI-MDL.2",
       "parent_control": "AI-MDL",
-      "title": "Model Version Tracking — Version Identifier Recorded",
+      "title": "Model Version Tracking \u2014 Version Identifier Recorded",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_MODEL_VERSION",
@@ -4080,7 +4080,7 @@
     "VARP-BASELINE": {
       "procedure_id": "VARP-BASELINE",
       "parent_control": "SI-2",
-      "title": "VARP Baseline — All remediations completed",
+      "title": "VARP Baseline \u2014 All remediations completed",
       "category": "linux_infra",
       "scope": "linux_infra",
       "check_type": "VARP Baseline Completeness",
@@ -4109,7 +4109,7 @@
     "VARP-FLAGGED-REM": {
       "procedure_id": "VARP-FLAGGED-REM",
       "parent_control": "SI-2",
-      "title": "VARP Flagged Items — All critical findings resolved",
+      "title": "VARP Flagged Items \u2014 All critical findings resolved",
       "category": "linux_infra",
       "scope": "linux_infra",
       "check_type": "VARP Flagged Items Remediation",
@@ -10714,6 +10714,115 @@
       },
       "namespace": "INF",
       "notes": "Infrastructure anchors land in the same ledger and Merkle tree as AI inference anchors. The unified evidence tree is the differentiator: no competitor has both AI inference telemetry and infrastructure audit events in a single cryptographic commitment. Canonical hash computed using SWT3 Deterministic Canonical JSON (alphabetic key sort, no HTML escaping) for cross-language parity."
+    },
+    "AI-ORBIT.1": {
+      "procedure_id": "AI-ORBIT.1",
+      "parent_control": "AI-ORBIT",
+      "title": "Orbital Compute Attestation",
+      "category": "AI",
+      "scope": "ai_governance",
+      "check_type": "AI_ORBITAL_COMPUTE",
+      "factors": {
+        "factor_a": {
+          "label": "orbital_regime",
+          "description": "Orbital shell: 0=LEO_sub600, 1=LEO_600plus, 2=MEO, 3=GEO, 4=cislunar, 5=deep_space, 6=suborbital, 7=ground_reference.",
+          "regulatory_ref": "Outer Space Treaty Art. VIII; FCC DA 26-1273"
+        },
+        "factor_b": {
+          "label": "communication_state",
+          "description": "Link status: 0=ground_contact, 1=autonomous_ops, 2=inter_satellite_link, 3=relay_via_ground, 4=store_and_forward.",
+          "regulatory_ref": "ITU Radio Regulations Art. 22"
+        },
+        "factor_c": {
+          "label": "flag_state_numeric",
+          "description": "Flag state ISO 3166-1 numeric code (840=US, 156=CN, 250=FR). 0=undeclared (will FAIL).",
+          "regulatory_ref": "Outer Space Treaty Art. VIII; EU AI Act Art. 2"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_c > 0",
+        "description": "PASS when flag state is declared (non-zero). FAIL when flag state is undeclared (0), indicating ungoverned orbital AI."
+      },
+      "frameworks": {
+        "EU-AI-ACT": "Art.2",
+        "OUTER-SPACE-TREATY": "Art.VIII",
+        "FCC": "DA 26-1273",
+        "ITU-RR": "Art.22"
+      },
+      "namespace": "AI"
+    },
+    "AI-REDTEAM.2": {
+      "procedure_id": "AI-REDTEAM.2",
+      "parent_control": "AI-REDTEAM",
+      "title": "Independent Safety Evaluation",
+      "category": "AI",
+      "scope": "ai_governance",
+      "check_type": "AI_INDEPENDENT_EVAL",
+      "factors": {
+        "factor_a": {
+          "label": "independence_level",
+          "description": "Evaluator independence: 0=internal, 1=external_contracted, 2=accredited_third_party, 3=regulatory_body.",
+          "regulatory_ref": "EU AI Act Art. 9/15; GPAI Code of Practice"
+        },
+        "factor_b": {
+          "label": "total_test_probes",
+          "description": "Total test probes or evaluation scenarios executed.",
+          "regulatory_ref": "EU AI Act Art. 9; IL SB 315 (AISMA)"
+        },
+        "factor_c": {
+          "label": "critical_findings",
+          "description": "Number of critical findings. 0 = clean evaluation.",
+          "regulatory_ref": "EU AI Act Art. 15"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_b > 0",
+        "description": "PASS when at least one test probe was executed. FAIL when no testing occurred (factor_b == 0)."
+      },
+      "frameworks": {
+        "EU-AI-ACT": "Art.9/15",
+        "GPAI-COP": "Section 3",
+        "IL-SB-315": "AISMA",
+        "ISO-42001": "A.6.2.3"
+      },
+      "namespace": "AI"
+    },
+    "AI-INCIDENT.2": {
+      "procedure_id": "AI-INCIDENT.2",
+      "parent_control": "AI-INCIDENT",
+      "title": "Incident Response Clock",
+      "category": "AI",
+      "scope": "ai_governance",
+      "check_type": "AI_INCIDENT_CLOCK",
+      "factors": {
+        "factor_a": {
+          "label": "clock_event",
+          "description": "Timeline stage: 0=detection, 1=containment, 2=notification, 3=root_cause, 4=remediation, 5=closure.",
+          "regulatory_ref": "EU CRA Art. 14; GDPR Art. 33"
+        },
+        "factor_b": {
+          "label": "hours_since_detection",
+          "description": "Hours elapsed since initial detection. 0 for the detection event itself.",
+          "regulatory_ref": "EU CRA Art. 14; NY RAISE Act"
+        },
+        "factor_c": {
+          "label": "regulatory_clock_hours",
+          "description": "Regulatory deadline in hours: 24=CRA, 72=RAISE/CIRCIA/GDPR, 120=Vietnam 5-day, 360=Vietnam 15-day, 0=no mandate.",
+          "regulatory_ref": "EU CRA Art. 14; GDPR Art. 33; CIRCIA; Vietnam AI Law 134"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_c == 0 OR factor_b <= factor_c",
+        "description": "PASS when response is within regulatory clock (hours elapsed <= deadline) or no mandate applies (deadline == 0). FAIL when deadline exceeded."
+      },
+      "frameworks": {
+        "EU-CRA": "Art.14",
+        "GDPR": "Art.33",
+        "NY-RAISE": "Section 5",
+        "CIRCIA": "Section 2242",
+        "VIETNAM-AI-LAW": "Art.134"
+      },
+      "namespace": "AI"
     }
   },
   "namespaces": {

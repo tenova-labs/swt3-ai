@@ -210,7 +210,16 @@ PROCEDURE_CATALOG: List[Dict[str, str]] = [
     # Healthcare / Clinical AI (HCF)
     {"id": "HCF-DX.1", "name": "Diagnostic Accountability", "namespace": "HCF"},
     {"id": "HCF-RX.1", "name": "Prescription Safety", "namespace": "HCF"},
-    {"id": "HCF-PRIV.1", "name": "PHI Access Audit", "namespace": "HCF"},
+    # v8.3 -- Task Attestation
+    {"id": "AI-TASK.1", "name": "Task Outcome Attestation", "namespace": "TASK"},
+    # v8.4 -- Confidential Compute, Routing, Payments, Synthetic Data
+    {"id": "AI-TEE.1", "name": "Trusted Execution Environment Attestation", "namespace": "TEE"},
+    {"id": "AI-ROUTE.2", "name": "Model Routing Decision Governance", "namespace": "ROUTE"},
+    {"id": "AI-FIN.2", "name": "Agent Payment Authorization", "namespace": "FIN"},
+    # v8.5 -- Independent Evaluation, Incident Clock, Orbital Compute
+    {"id": "AI-REDTEAM.2", "name": "Independent Safety Evaluation", "namespace": "REDTEAM"},
+    {"id": "AI-INCIDENT.2", "name": "Incident Response Clock", "namespace": "INCIDENT"},
+    {"id": "AI-ORBIT.1", "name": "Orbital Compute Attestation", "namespace": "ORBIT"},
 ]
 
 

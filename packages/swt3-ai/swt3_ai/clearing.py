@@ -30,7 +30,7 @@ from .fingerprint import mint_fingerprint, sha256_truncated, timestamp_ms
 
 # All SWT3 procedures recognized by the clearing engine.
 # Kept in sync with uct-registry.json and procedures.py.
-# INF-namespace (NIST 800-53) procedures are adjudicated server-side, not in the SDK.
+# INF-namespace (NIST 800-53) procedures are evaluated server-side, not in the SDK.
 AI_PROCEDURES = [
     # ── Core Inference ──
     "AI-INF.1",       # Inference Provenance
@@ -249,8 +249,15 @@ AI_PROCEDURES = [
     "CON-STR.1",      # Structural Verification
     # ── Vertical: Healthcare / Clinical AI (HCF) ──
     "HCF-DX.1",       # Diagnostic Accountability
-    "HCF-PRIV.1",     # PHI Access Audit
     "HCF-RX.1",       # Prescription Safety
+    # ── v8.4: Confidential Compute, Routing, Payments ──
+    "AI-TEE.1",        # Trusted Execution Environment Attestation
+    "AI-ROUTE.2",      # Model Routing Decision Governance
+    "AI-FIN.2",        # Agent Payment Authorization
+    # ── v8.5: Independent Evaluation, Incident Clock, Orbital ──
+    "AI-REDTEAM.2",    # Independent Safety Evaluation
+    "AI-INCIDENT.2",   # Incident Response Clock
+    "AI-ORBIT.1",      # Orbital Compute Attestation
 ]
 
 # Revocation reason code mapping

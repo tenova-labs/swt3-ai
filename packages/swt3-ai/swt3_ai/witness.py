@@ -270,6 +270,15 @@ NHI_REVOCATION_REASON_CODES: Dict[str, int] = {"unspecified": 0, "model_recall":
 
 # ── HBOM Governance Codes (v0.7.0) ───────────────────────────────────
 HBOM_LIFECYCLE_EVENT_CODES: Dict[str, int] = {"installed": 1, "commissioned": 2, "maintained": 3, "degraded": 4, "decommissioned": 5, "recycled": 6}
+ORBITAL_REGIME_CODES: Dict[str, int] = {"LEO_sub600": 0, "LEO_600plus": 1, "MEO": 2, "GEO": 3, "cislunar": 4, "deep_space": 5, "suborbital": 6, "ground_reference": 7}
+COMM_STATE_CODES: Dict[str, int] = {"ground_contact": 0, "autonomous_ops": 1, "inter_satellite_link": 2, "relay_via_ground": 3, "store_and_forward": 4}
+INDEPENDENCE_LEVEL_CODES: Dict[str, int] = {"internal": 0, "external_contracted": 1, "accredited_third_party": 2, "regulatory_body": 3}
+CLOCK_EVENT_CODES: Dict[str, int] = {"detection": 0, "containment": 1, "notification": 2, "root_cause": 3, "remediation": 4, "closure": 5}
+REGULATORY_CLOCK_TARGETS: Dict[str, int] = {"CRA": 24, "RAISE": 72, "CIRCIA": 72, "GDPR": 72, "Vietnam_5day": 120, "Vietnam_15day": 360}
+
+# ── HCF Healthcare Codes (v8.5.0) ────────────────────────────────────
+GROUND_TRUTH_MATCH_CODES: Dict[str, int] = {"pending": -1, "divergent": 0, "matched": 1}
+CONTRAINDICATION_CODES: Dict[str, int] = {"none": 0, "overridden": 1, "blocked": 2}
 HBOM_WATER_SOURCE_CODES: Dict[str, int] = {"municipal": 1, "recycled": 2, "rainwater": 3, "groundwell": 4, "mixed": 5}
 
 # ── DPP Governance Codes (v0.7.0) ────────────────────────────────────
@@ -7411,6 +7420,497 @@ class Witness:
             payload.ai_context = ctx
         self._enqueue_sampled(payload)
         return payload
+
+    # ── Orbital Compute (AI-ORBIT.1) ────────────────────────────
+
+    def witness_orbital_compute(
+        self,
+        orbital_regime: str,
+        communication_state: str,
+        *,
+        flag_state_numeric: int,
+        norad_id: Optional[str] = None,
+        constellation_id: Optional[str] = None,
+        operator: Optional[str] = None,
+    ) -> WitnessPayload:
+        """Witness orbital compute attestation (AI-ORBIT.1).
+
+        Records the governance posture of AI inference running on orbital
+        compute infrastructure, binding flag state jurisdiction to the
+        attestation per Outer Space Treaty Art. VIII.
+
+        Args:
+            orbital_regime: Orbital shell (LEO_sub600, LEO_600plus, MEO,
+                GEO, cislunar, deep_space, suborbital, ground_reference).
+            communication_state: Link status (ground_contact, autonomous_ops,
+                inter_satellite_link, relay_via_ground, store_and_forward).
+            flag_state_numeric: ISO 3166-1 numeric code (840=US, 156=CN,
+                250=FR). 0 = undeclared (will FAIL).
+            norad_id: NORAD catalog number for the satellite.
+            constellation_id: Constellation or mission identifier.
+            operator: Satellite operator name.
+
+        Returns:
+            WitnessPayload for the AI-ORBIT.1 anchor.
+        """
+        fa = float(ORBITAL_REGIME_CODES.get(orbital_regime, 7))
+        fb = float(COMM_STATE_CODES.get(communication_state, 0))
+        fc = float(flag_state_numeric)
+
+        payload = self._mint_and_sign("AI-ORBIT.1", fa, fb, fc)
+
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = f"orbit-{orbital_regime}"
+            ctx: Dict[str, Any] = {
+                "provider": "orbital-compute",
+                "orbital_regime": orbital_regime,
+                "communication_state": communication_state,
+                "flag_state_numeric": flag_state_numeric,
+            }
+            if norad_id:
+                ctx["norad_id"] = norad_id
+            if constellation_id:
+                ctx["constellation_id"] = constellation_id
+            if operator:
+                ctx["operator"] = operator
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    # ── Independent Safety Evaluation (AI-REDTEAM.2) ──────────
+
+    def witness_independent_eval(
+        self,
+        independence_level: str,
+        total_test_probes: int,
+        critical_findings: int,
+        *,
+        evaluator_id: Optional[str] = None,
+        evaluation_framework: Optional[str] = None,
+        report_hash: Optional[str] = None,
+    ) -> WitnessPayload:
+        """Witness independent safety evaluation (AI-REDTEAM.2).
+
+        Records the results of an independent safety evaluation,
+        distinguishing from internal red team campaigns (AI-REDTEAM.1)
+        by tracking evaluator independence level as a first-class factor.
+
+        Args:
+            independence_level: Evaluator independence (internal,
+                external_contracted, accredited_third_party, regulatory_body).
+            total_test_probes: Total test probes or scenarios executed.
+            critical_findings: Number of critical findings. 0 = clean.
+            evaluator_id: Identifier of the evaluating entity.
+            evaluation_framework: Framework used (e.g., GPAI Code of Practice).
+            report_hash: SHA-256 hash of the evaluation report.
+
+        Returns:
+            WitnessPayload for the AI-REDTEAM.2 anchor.
+        """
+        fa = float(INDEPENDENCE_LEVEL_CODES.get(independence_level, 0))
+        fb = float(total_test_probes)
+        fc = float(critical_findings)
+
+        payload = self._mint_and_sign("AI-REDTEAM.2", fa, fb, fc)
+
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = f"eval-{independence_level}"
+            ctx: Dict[str, Any] = {
+                "provider": "independent-evaluation",
+                "independence_level": independence_level,
+                "total_test_probes": total_test_probes,
+                "critical_findings": critical_findings,
+            }
+            if evaluator_id:
+                ctx["evaluator_id"] = evaluator_id
+            if evaluation_framework:
+                ctx["evaluation_framework"] = evaluation_framework
+            if report_hash:
+                ctx["report_hash"] = report_hash
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    # ── Incident Response Clock (AI-INCIDENT.2) ───────────────
+
+    def witness_incident_clock(
+        self,
+        clock_event: str,
+        hours_since_detection: int,
+        regulatory_clock_hours: int,
+        *,
+        incident_id: Optional[str] = None,
+        regulation: Optional[str] = None,
+        authority: Optional[str] = None,
+    ) -> WitnessPayload:
+        """Witness incident response clock attestation (AI-INCIDENT.2).
+
+        Records each stage of an incident response timeline with
+        regulatory deadline comparison. Distinct from AI-INCIDENT.1
+        (which records initial incident reports) -- this procedure
+        witnesses the ongoing clock compliance across jurisdictions.
+
+        Args:
+            clock_event: Timeline stage (detection, containment,
+                notification, root_cause, remediation, closure).
+            hours_since_detection: Hours elapsed since initial detection.
+                0 for the detection event itself.
+            regulatory_clock_hours: Regulatory deadline in hours
+                (24=CRA, 72=RAISE/CIRCIA/GDPR, 120=Vietnam 5-day,
+                360=Vietnam 15-day, 0=no_mandate).
+            incident_id: Unique identifier for the incident.
+            regulation: Applicable regulation name.
+            authority: Supervisory authority to notify.
+
+        Returns:
+            WitnessPayload for the AI-INCIDENT.2 anchor.
+        """
+        fa = float(CLOCK_EVENT_CODES.get(clock_event, 0))
+        fb = float(hours_since_detection)
+        fc = float(regulatory_clock_hours)
+
+        payload = self._mint_and_sign("AI-INCIDENT.2", fa, fb, fc)
+
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = f"incident-clock-{clock_event}"
+            ctx: Dict[str, Any] = {
+                "provider": "incident-response",
+                "clock_event": clock_event,
+                "hours_since_detection": hours_since_detection,
+                "regulatory_clock_hours": regulatory_clock_hours,
+            }
+            if incident_id:
+                ctx["incident_id"] = incident_id
+            if regulation:
+                ctx["regulation"] = regulation
+            if authority:
+                ctx["authority"] = authority
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    # ── Diagnostic Accountability (HCF-DX.1) ────────────────────
+
+    def witness_diagnostic_accountability(
+        self,
+        confidence_threshold: float,
+        model_confidence: float,
+        *,
+        ground_truth_match: str = "pending",
+        clinician_hash: Optional[str] = None,
+        diagnosis_code: Optional[str] = None,
+        model_version: Optional[str] = None,
+    ) -> WitnessPayload:
+        """Witness diagnostic accountability (HCF-DX.1).
+
+        Binds an AI diagnostic output to its accountability chain: the
+        model that produced it and the clinician accountable for acting
+        on it. Records whether the AI confidence met the clinical protocol
+        threshold and whether the recommendation matched ground truth.
+
+        Distinct from AI-INF.1 (inference occurred) and AI-HITL.1 (human
+        reviewed). HCF-DX.1 captures the clinical confidence threshold
+        comparison and clinician accountability binding in a single anchor.
+
+        Args:
+            confidence_threshold: Minimum confidence required by clinical
+                protocol (e.g., 920 = 0.920). Integer, parts per thousand.
+            model_confidence: AI confidence score for this inference
+                (e.g., 945 = 0.945). Integer, parts per thousand.
+            ground_truth_match: "matched" (1), "divergent" (0), or
+                "pending" (-1, ground truth not yet available).
+            clinician_hash: Hashed NPI or institutional credential of
+                the accountable clinician. Stripped at clearing level 2+.
+            diagnosis_code: ICD-10 or SNOMED code (hashed at L1+).
+            model_version: Diagnostic model version identifier.
+
+        Returns:
+            WitnessPayload for the HCF-DX.1 anchor.
+        """
+        fa = float(confidence_threshold)
+        fb = float(model_confidence)
+        fc = float(GROUND_TRUTH_MATCH_CODES.get(ground_truth_match, -1))
+
+        payload = self._mint_and_sign("HCF-DX.1", fa, fb, fc)
+
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = model_version or "diagnostic-ai"
+            ctx: Dict[str, Any] = {
+                "provider": "healthcare-diagnostics",
+                "confidence_threshold": confidence_threshold,
+                "model_confidence": model_confidence,
+                "ground_truth_match": ground_truth_match,
+            }
+            if clinician_hash:
+                ctx["clinician_hash"] = clinician_hash
+            if diagnosis_code:
+                ctx["diagnosis_code"] = diagnosis_code
+            if model_version:
+                ctx["model_version"] = model_version
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    # ── Prescription Safety (HCF-RX.1) ────────────────────────
+
+    def witness_prescription_safety(
+        self,
+        interaction_checks_required: int,
+        interaction_checks_passed: int,
+        *,
+        contraindication_flag: str = "none",
+        clinician_hash: Optional[str] = None,
+        formulary_id: Optional[str] = None,
+        override_rationale: Optional[str] = None,
+    ) -> WitnessPayload:
+        """Witness prescription safety (HCF-RX.1).
+
+        Records the boundary between AI involvement and clinical action
+        in medication workflows. Attests that drug interaction checks
+        were executed and contraindication status was resolved before
+        an AI-assisted prescription proceeded.
+
+        Distinct from AI-TOOL.1 (tool execution). HCF-RX.1 captures
+        the specific drug safety checkpoint: interaction checks against
+        formulary protocol, contraindication detection, and clinician
+        override documentation per JCAHO NPSG.03.05.01.
+
+        Args:
+            interaction_checks_required: Number of drug interaction and
+                allergy checks required by formulary protocol.
+            interaction_checks_passed: Number of checks that returned
+                safe/clear results.
+            contraindication_flag: "none" (0, no contraindications),
+                "overridden" (1, clinician override), or "blocked" (2,
+                prescription blocked).
+            clinician_hash: Hashed NPI of the prescribing clinician.
+                Stripped at clearing level 2+.
+            formulary_id: Formulary or drug database identifier.
+            override_rationale: Clinical rationale for override (hashed
+                at L1+, stripped at L2+). Required when contraindication
+                is "overridden".
+
+        Returns:
+            WitnessPayload for the HCF-RX.1 anchor.
+        """
+        fa = float(interaction_checks_required)
+        fb = float(interaction_checks_passed)
+        fc = float(CONTRAINDICATION_CODES.get(contraindication_flag, 0))
+
+        payload = self._mint_and_sign("HCF-RX.1", fa, fb, fc)
+
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = "prescription-safety"
+            ctx: Dict[str, Any] = {
+                "provider": "healthcare-prescribing",
+                "interaction_checks_required": interaction_checks_required,
+                "interaction_checks_passed": interaction_checks_passed,
+                "contraindication_flag": contraindication_flag,
+            }
+            if clinician_hash:
+                ctx["clinician_hash"] = clinician_hash
+            if formulary_id:
+                ctx["formulary_id"] = formulary_id
+            if override_rationale:
+                ctx["override_rationale"] = override_rationale
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    # ══════════════════════════════════════════════════════════════
+    # ALIASES (v8.2.0) -- Guide-friendly shorthand methods.
+    # Each delegates to the canonical method. Added 2026-12-02 after
+    # audit found 57 guide references to non-existent method names.
+    # ══════════════════════════════════════════════════════════════
+
+    def witness_access(self, fn: Optional[Any] = None, **kwargs: Any) -> Any:
+        """Alias for wrap_access(). See that method for full documentation."""
+        return self.wrap_access(fn, **kwargs)
+
+    def witness_chain(self, name: str, cycle_id: Optional[str] = None) -> "ChainContext":
+        """Alias for chain(). See that method for full documentation."""
+        return self.chain(name, cycle_id)
+
+    def witness_delegation(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_delegation_tree(). See that method for full documentation."""
+        return self.witness_delegation_tree(*args, **kwargs)
+
+    def witness_emergency(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_emergency_override(). See that method for full documentation."""
+        return self.witness_emergency_override(*args, **kwargs)
+
+    def witness_event(self, procedure: str, factor_a: Any = 0, factor_b: Any = 0, factor_c: Any = 0, **kwargs: Any) -> WitnessPayload:
+        """Generic procedure witness for arbitrary control IDs used in guides."""
+        payload = self._mint_and_sign(procedure, float(factor_a), float(factor_b), float(factor_c))
+        if self._config.clearing_level <= 1 and kwargs:
+            payload.ai_context = {k: v for k, v in kwargs.items() if v is not None}
+        self._enqueue_sampled(payload)
+        return payload
+
+    def witness_explanation(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_transparency(). See that method for full documentation."""
+        return self.witness_transparency(*args, **kwargs)
+
+    def witness_fairness(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_bias_assessment(). See that method for full documentation."""
+        return self.witness_bias_assessment(*args, **kwargs)
+
+    def witness_governance(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_governance_config(). See that method for full documentation."""
+        return self.witness_governance_config(*args, **kwargs)
+
+    def witness_guardrail(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_input_validation(). See that method for full documentation."""
+        return self.witness_input_validation(*args, **kwargs)
+
+    def witness_human_override(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_operational_override(). See that method for full documentation."""
+        return self.witness_operational_override(*args, **kwargs)
+
+    def witness_human_oversight(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_operational_override(). See that method for full documentation."""
+        return self.witness_operational_override(*args, **kwargs)
+
+    def witness_human_review(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_operational_override(). See that method for full documentation."""
+        return self.witness_operational_override(*args, **kwargs)
+
+    def witness_impact(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_impact_assessment(). See that method for full documentation."""
+        return self.witness_impact_assessment(*args, **kwargs)
+
+    def witness_inference(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Record an inference event. Alias for record(). See that method for full documentation."""
+        return self.record(*args, **kwargs)
+
+    def witness_milestone(self, structure_id: str, phase: str, milestone: str, **kwargs: Any) -> WitnessPayload:
+        """Witness a lifecycle milestone (generic). Mints anchor for the given phase."""
+        fa = float(hash(phase) % 1000) / 1000.0
+        fb = float(hash(milestone) % 1000) / 1000.0
+        fc = 1.0
+        proc = kwargs.pop("procedure", "AI-LCM.1")
+        payload = self._mint_and_sign(proc, fa, fb, fc)
+        if self._config.clearing_level <= 1:
+            ctx: Dict[str, Any] = {"structure_id": structure_id, "phase": phase, "milestone": milestone}
+            ctx.update({k: v for k, v in kwargs.items() if v is not None})
+            payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    def witness_supply_chain(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_supply_chain_provenance(). See that method for full documentation."""
+        return self.witness_supply_chain_provenance(*args, **kwargs)
+
+    def witness_safety(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_safety_review(). See that method for full documentation."""
+        return self.witness_safety_review(*args, **kwargs)
+
+    def witness_security(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_security_scan(). See that method for full documentation."""
+        return self.witness_security_scan(*args, **kwargs)
+
+    # Lifecycle / chain shorthand aliases
+    def start_chain(self, name: str, cycle_id: Optional[str] = None) -> "ChainContext":
+        """Alias for chain(). See that method for full documentation."""
+        return self.chain(name, cycle_id)
+
+    def add_to_chain(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_chain_handoff(). See that method for full documentation."""
+        return self.witness_chain_handoff(*args, **kwargs)
+
+    def query_chain(self, *args: Any, **kwargs: Any) -> Any:
+        """Alias for export_evidence(). Returns evidence exporter for chain queries."""
+        return self.export_evidence()
+
+    def check_gate(self, *args: Any, **kwargs: Any) -> Any:
+        """Alias for gate_check(). See that method for full documentation."""
+        return self.gate_check(*args, **kwargs)
+
+    def record_raw(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for record(). See that method for full documentation."""
+        return self.record(*args, **kwargs)
+
+    def override_gate(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Override a gate decision. Delegates to witness_operational_override()."""
+        return self.witness_operational_override(*args, **kwargs)
+
+    def create_milestone_structure(self, structure_id: str, phases: Optional[Any] = None, **kwargs: Any) -> Dict[str, Any]:
+        """Create a milestone tracking structure. Returns structure metadata dict."""
+        return {"structure_id": structure_id, "phases": phases or [], "created": True, **kwargs}
+
+    # Generic shorthand aliases
+    def infer(self, *args: Any, **kwargs: Any) -> Any:
+        """Alias for record(). See that method for full documentation."""
+        return self.record(*args, **kwargs)
+
+    def observe(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for record(). Generic observation recording."""
+        return self.record(*args, **kwargs)
+
+    def attest(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for record(). Generic attestation recording."""
+        return self.record(*args, **kwargs)
+
+    # Namespace-prefixed aliases (ADR, DPP, HBOM)
+    def witness_adr_baseline(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_baseline_consumption()."""
+        return self.witness_baseline_consumption(*args, **kwargs)
+
+    def witness_adr_carbon(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_carbon_credit()."""
+        return self.witness_carbon_credit(*args, **kwargs)
+
+    def witness_adr_curtailment(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_curtailment()."""
+        return self.witness_curtailment(*args, **kwargs)
+
+    def witness_adr_event(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_demand_response()."""
+        return self.witness_demand_response(*args, **kwargs)
+
+    def witness_adr_grid_signal(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_grid_signal()."""
+        return self.witness_grid_signal(*args, **kwargs)
+
+    def witness_adr_settlement(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_settlement()."""
+        return self.witness_settlement(*args, **kwargs)
+
+    def witness_dpp_charge_cycle(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_charge_cycle()."""
+        return self.witness_charge_cycle(*args, **kwargs)
+
+    def witness_dpp_degradation(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_degradation_event()."""
+        return self.witness_degradation_event(*args, **kwargs)
+
+    def witness_dpp_eol(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_end_of_life()."""
+        return self.witness_end_of_life(*args, **kwargs)
+
+    def witness_dpp_soh(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_battery_soh()."""
+        return self.witness_battery_soh(*args, **kwargs)
+
+    def witness_hbom_inventory(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_hardware_inventory()."""
+        return self.witness_hardware_inventory(*args, **kwargs)
+
+    def witness_hbom_pue(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_power_usage()."""
+        return self.witness_power_usage(*args, **kwargs)
+
+    def witness_hbom_supply_chain(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_supply_chain_provenance()."""
+        return self.witness_supply_chain_provenance(*args, **kwargs)
+
+    def witness_hbom_thermal(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_thermal_profile()."""
+        return self.witness_thermal_profile(*args, **kwargs)
+
+    def witness_hbom_water(self, *args: Any, **kwargs: Any) -> WitnessPayload:
+        """Alias for witness_water_consumption()."""
+        return self.witness_water_consumption(*args, **kwargs)
 
 
 class ChainContext:

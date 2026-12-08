@@ -512,6 +512,17 @@ export const NHI_REVOCATION_REASON_CODES: Record<string, number> = { unspecified
 export const HBOM_LIFECYCLE_EVENT_CODES: Record<string, number> = { installed: 1, commissioned: 2, maintained: 3, degraded: 4, decommissioned: 5, recycled: 6 };
 export const HBOM_WATER_SOURCE_CODES: Record<string, number> = { municipal: 1, recycled: 2, rainwater: 3, groundwell: 4, mixed: 5 };
 
+// Orbital / Independent Eval / Incident Clock Codes (v8.5.0)
+export const ORBITAL_REGIME_CODES: Record<string, number> = { LEO_sub600: 0, LEO_600plus: 1, MEO: 2, GEO: 3, cislunar: 4, deep_space: 5, suborbital: 6, ground_reference: 7 };
+export const COMM_STATE_CODES: Record<string, number> = { ground_contact: 0, autonomous_ops: 1, inter_satellite_link: 2, relay_via_ground: 3, store_and_forward: 4 };
+export const INDEPENDENCE_LEVEL_CODES: Record<string, number> = { internal: 0, external_contracted: 1, accredited_third_party: 2, regulatory_body: 3 };
+export const CLOCK_EVENT_CODES: Record<string, number> = { detection: 0, containment: 1, notification: 2, root_cause: 3, remediation: 4, closure: 5 };
+export const REGULATORY_CLOCK_TARGETS: Record<string, number> = { CRA: 24, RAISE: 72, CIRCIA: 72, GDPR: 72, Vietnam_5day: 120, Vietnam_15day: 360 };
+
+// HCF Healthcare Codes (v8.5.0)
+export const GROUND_TRUTH_MATCH_CODES: Record<string, number> = { pending: -1, divergent: 0, matched: 1 };
+export const CONTRAINDICATION_CODES: Record<string, number> = { none: 0, overridden: 1, blocked: 2 };
+
 // DPP Governance Codes (v0.7.0)
 export const DPP_CHARGE_EVENT_CODES: Record<string, number> = { charge_start: 1, charge_complete: 2, discharge_start: 3, discharge_complete: 4 };
 export const DPP_DEGRADATION_TYPE_CODES: Record<string, number> = { calendar_aging: 1, thermal_stress: 2, overcharge: 3, deep_discharge: 4, mechanical: 5, unknown: 6 };

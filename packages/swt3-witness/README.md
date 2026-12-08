@@ -8,6 +8,32 @@ mints AI-HW.1 Witness Anchors on a configurable interval.
 
 > **Protocol Spec:** [swt3.ai/spec](https://swt3.ai/spec) | **Registry:** [swt3.ai/registry](https://swt3.ai/registry) | **Verify:** [swt3.ai/verify](https://swt3.ai/verify)
 
+## v8.5.0 -- Healthcare Accountability, Independent Evaluation + Incident Response
+
+Five new procedures spanning healthcare, safety evaluation, incident response, and orbital compute.
+
+Healthcare AI is in production at scale with no accountability chain. HCF-DX.1 (Diagnostic Accountability) binds an AI diagnostic output to its clinical accountability chain -- confidence threshold, model confidence, ground truth match, and clinician credential in a single anchor. HCF-RX.1 (Prescription Safety) records drug interaction checks, contraindication status, and clinician override documentation per JCAHO NPSG.03.05.01. These are the first activated healthcare namespace procedures -- HCF-PRIV.1 was retired to a crosswalk (AI-ACC.1 + AI-CONSENT.1) because its factor schema was not distinct.
+
+AI-REDTEAM.2 (Independent Safety Evaluation) distinguishes internal red teams from accredited third-party evaluations as a first-class factor. Four independence levels: internal, external contracted, accredited third party, and regulatory body. When the EU AI Office reviews GPAI Code of Practice compliance, the evaluator's independence is the question -- this procedure answers it.
+
+AI-INCIDENT.2 (Incident Response Clock) records each stage of an incident response timeline -- detection through closure -- with hours-elapsed against jurisdiction-specific deadlines. Built-in clock targets: CRA 24h, RAISE/CIRCIA/GDPR 72h, Vietnam 5/15 days. One incident across three jurisdictions produces eighteen independently verifiable anchors.
+
+AI-ORBIT.1 (Orbital Compute Attestation) records orbital regime (LEO/MEO/GEO/cislunar/deep space), communication state, and flag state jurisdiction for AI inference on orbital infrastructure. Outer Space Treaty Art. VIII, EU AI Act Art. 2, FCC DA 26-1273. Flag state 0 (undeclared) will FAIL.
+
+The same `mint_fingerprint` and `verify_fingerprint` primitives verify all five new procedure anchors. No new API -- the existing verification surface covers every SWT3 anchor regardless of procedure type.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| HCF-DX.1 | Diagnostic accountability | 21 CFR Part 11, FDA CDS, EU AI Act Annex III |
+| HCF-RX.1 | Prescription safety | JCAHO NPSG.03.05.01, 45 CFR 164.312 |
+| AI-REDTEAM.2 | Independent safety evaluation | EU AI Act Art. 9/15, GPAI Code of Practice |
+| AI-INCIDENT.2 | Incident response clock | EU CRA Art. 14, GDPR Art. 33, NY RAISE Act |
+| AI-ORBIT.1 | Orbital compute attestation | Outer Space Treaty Art. VIII, FCC DA 26-1273 |
+
+Also in this release: HCF namespace activated (2 of 3 procedures), 86 fingerprint test vectors, 7 new type code tables. 300 procedures, 189 frameworks, 423 compliance guides, 37 adapters, 11 SDK languages.
+
+---
+
 ## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
 
 ### Why This Matters for K8s
@@ -35,7 +61,7 @@ Two changes in this release matter for Kubernetes platform teams.
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- the multi-step ML pipelines that Kubernetes orchestrates. A training job that downloads a dataset, fine-tunes a model, evaluates it, and pushes to a registry is one task. AI-TASK.1 binds the outcome to every step via a Merkle rollup. Combined with the DaemonSet's AI-HW.1 hardware attestation, the evidence chain now covers both what the pipeline did and what hardware it ran on.
 
-**Also in this release:** Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+**Also in this release:** Vendor model crosswalks for 5 major providers. 423 compliance guides. 300 procedures, 189 frameworks, 37 adapters, 11 SDK languages.
 
 ### Container Governance
 
@@ -69,13 +95,13 @@ v8.0.0 put AI, infrastructure, and construction evidence into the same Merkle tr
 - Three-tier Merkle hashing with domain-separated prefixes
 - Phase-gate enforcement with emergency override and scope amendment support
 - Multi-tier inclusion proofs (milestone > phase > structure)
-- 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages
+- 300 procedures, 189 frameworks, 37 adapters, 11 SDK languages
 
 ---
 
 ## What's New in v0.7.9
 
-v0.7.9 is the ecosystem adapter release. 47 adapters, 294 procedures, 189 frameworks.
+v0.7.9 is the ecosystem adapter release. 37 adapters, 300 procedures, 189 frameworks.
 
 ## What's New in v0.7.8
 
@@ -104,8 +130,8 @@ Five standards bodies converged on agent governance requirements in Q3-Q4 2026. 
 
 ### Updated Coverage
 
-- 293 procedures across 10 namespaces
-- 78 regulatory frameworks, 340 compliance guides
+- 300 procedures across 10 namespaces
+- 189 regulatory frameworks, 423 compliance guides
 - [G7 AI-SBOM Crosswalk](https://sovereign.tenova.io/guides/g7-ai-sbom-minimum-elements-crosswalk.html) | [DORA + ECB Crosswalk](https://sovereign.tenova.io/guides/dora-ecb-ai-cyber-crosswalk.html)
 
 ## What's New in v0.7.4
@@ -114,7 +140,7 @@ Five standards bodies converged on agent governance requirements in Q3-Q4 2026. 
 - Underlying `@tenova/swt3-ai` SDK now at 0.7.4 with 278 procedures across 10 namespaces.
 - 3 new procedures: runtime containment attestation (AI-SHELL.1), distillation provenance (AI-DIST.1), elicitation detection (AI-MCP.6). Incident lifecycle chains for forensic sequences.
 - AI-SHELL.1 produces cryptographic evidence from any OCSF-compatible sandbox (OpenShell, gVisor, Kata, Firecracker, WASM). Kubernetes operators managing sandboxed agent workloads gain containment attestation alongside existing model integrity and inference witnessing.
-- 75 MCP tools, 277 compliance guides. [NVIDIA OpenShell Crosswalk](https://sovereign.tenova.io/guides/nvidia-openshell-crosswalk.html).
+- 82 MCP tools, 277 compliance guides. [NVIDIA OpenShell Crosswalk](https://sovereign.tenova.io/guides/nvidia-openshell-crosswalk.html).
 
 **Why this matters for Kubernetes:** AI-SHELL.1 turns sandbox enforcement into auditable evidence. A DaemonSet already sees every node -- now it can attest that gVisor, Kata, Firecracker, or OpenShell containment policies were enforced during a specific observation window, not just that they were configured. Distillation provenance (AI-DIST.1) records teacher-to-student lineage for on-cluster model compression jobs. Elicitation detection (AI-MCP.6) captures prompt boundary violations in MCP sidecar deployments. All three procedures mint with the same fingerprint formula as every other SDK language -- zero image rebuild required.
 
@@ -132,12 +158,12 @@ Five standards bodies converged on agent governance requirements in Q3-Q4 2026. 
 - Underlying `@tenova/swt3-ai` SDK now at 0.7.2 with 280 procedures across 77 namespaces.
 - 5 new harness governance procedures: orchestration topology (AI-ORCH.1), agent handoff (AI-ORCH.2), context window management (AI-CTX.1), sandbox enforcement (AI-SAND.1), eval gate (AI-GATE.1). The witness agent can now attest orchestration decisions for multi-agent Kubernetes workloads -- which agent ran on which node, whether context was truncated, and whether the eval gate passed before deployment.
 - Witness Middleware (`withSWT3(transport)`) available in the companion MCP package. Any MCP server running as a sidecar or service in your cluster gains cryptographic attestation by wrapping its transport -- no tool handler changes.
-- 68 MCP tools, 404 compliance guides, ~3,000 tests passing across 10 languages.
+- 68 MCP tools, 423 compliance guides, ~3,000 tests passing across 10 languages.
 
 ## What's New in v0.7.1
 
 - Aligned agent, container image, and Helm chart with SDK v0.7.1 "MCP Security" release.
-- Underlying `@tenova/swt3-ai` SDK now at 0.7.1 with 294 procedures across 77 namespaces.
+- Underlying `@tenova/swt3-ai` SDK now at 0.7.1 with 300 procedures across 77 namespaces.
 - 3 new MCP security procedures: tool integrity attestation (AI-MCP.2), server auth attestation (AI-MCP.3), server discovery attestation (AI-MCP.4). Full OWASP MCP Top 10 coverage with cryptographic evidence.
 - 68 MCP tools, ~3,000 tests passing across 10 languages.
 

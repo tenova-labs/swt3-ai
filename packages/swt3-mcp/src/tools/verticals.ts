@@ -29,6 +29,12 @@ const ADR_PHASE_CODES: Record<string, number> = { signal_received: 1, curtailmen
 const ADR_BASELINE_CODES: Record<string, number> = { metered_10day_avg: 1, regression: 2, real_time_meter: 3, deemed_savings: 4 };
 const ADR_CREDIT_CODES: Record<string, number> = { rec: 1, carbon_offset: 2, eac: 3, guarantee_of_origin: 4 };
 const ADR_SIGNAL_CODES: Record<string, number> = { emergency: 1, economic: 2, capacity: 3, frequency_regulation: 4, voltage_support: 5 };
+const ORBITAL_REGIME_CODES: Record<string, number> = { LEO_sub600: 0, LEO_600plus: 1, MEO: 2, GEO: 3, cislunar: 4, deep_space: 5, suborbital: 6, ground_reference: 7 };
+const COMM_STATE_CODES: Record<string, number> = { ground_contact: 0, autonomous_ops: 1, inter_satellite_link: 2, relay_via_ground: 3, store_and_forward: 4 };
+const INDEPENDENCE_LEVEL_CODES: Record<string, number> = { internal: 0, external_contracted: 1, accredited_third_party: 2, regulatory_body: 3 };
+const CLOCK_EVENT_CODES: Record<string, number> = { detection: 0, containment: 1, notification: 2, root_cause: 3, remediation: 4, closure: 5 };
+const GROUND_TRUTH_MATCH_CODES: Record<string, number> = { pending: -1, divergent: 0, matched: 1 };
+const HCF_CONTRAINDICATION_CODES: Record<string, number> = { none: 0, overridden: 1, blocked: 2 };
 
 // ── Internal helpers ────────────────────────────────────────────────
 
@@ -392,4 +398,122 @@ export async function handleMcpServerDiscovery(args: any, config: McpConfig, cli
     payload.ai_context = { provider: "mcp-server-discovery", discovery_method: fa, servers_found: fb, unauthorized_count: fc };
   }
   return submit(config, client, payload, fp, epoch, "Server Discovery", "AI-MCP.4", [`Servers: ${fb}`, `Unauthorized: ${fc}`]);
+}
+
+// ── v8.4 Procedures ──────────────────────────────────────────────────
+
+const TEE_TYPE_CODES: Record<string, number> = { sev_snp: 0, tdx: 1, cca: 2, h100_cc: 3, nitro: 4, sgx: 5, custom: 6 };
+const ROUTING_CRITERIA_CODES: Record<string, number> = { cost: 0, latency: 1, capability: 2, compliance: 3, hybrid: 4 };
+const CONTAMINATION_CODES: Record<string, number> = { not_checked: 0, clean: 1, contaminated: 2 };
+
+export async function handleTeeAttestation(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = TEE_TYPE_CODES[args.tee_type] ?? 6;
+  const fb = args.attestation_verified ? 1 : 0;
+  const fc = args.policy_version ?? 0;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "AI-TEE.1", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = `tee-${args.tee_type || "custom"}`;
+    payload.ai_context = { provider: "tee-governance", tee_type: args.tee_type, attestation_verified: fb, policy_version: fc };
+  }
+  return submit(config, client, payload, fp, epoch, "TEE Attestation", "AI-TEE.1", [`TEE: ${args.tee_type || "custom"}`, `Verified: ${fb === 1}`]);
+}
+
+export async function handleRoutingDecision(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = args.candidate_count ?? 0;
+  const fb = ROUTING_CRITERIA_CODES[args.routing_criteria] ?? 4;
+  const fc = args.cost_ratio ?? 1000;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "AI-ROUTE.2", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = `routing-${args.routing_criteria || "hybrid"}`;
+    payload.ai_context = { provider: "routing-governance", candidate_count: fa, routing_criteria: args.routing_criteria, cost_ratio: fc };
+  }
+  return submit(config, client, payload, fp, epoch, "Routing Decision", "AI-ROUTE.2", [`Candidates: ${fa}`, `Criteria: ${args.routing_criteria || "hybrid"}`, `Cost ratio: ${fc / 1000}`]);
+}
+
+export async function handlePaymentAuthorization(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = args.authorization_depth ?? 1;
+  const fb = args.within_budget ? 1 : 0;
+  const fc = args.spend_ratio ?? 0;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "AI-FIN.2", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = `payment-auth-depth-${fa}`;
+    payload.ai_context = { provider: "payment-governance", authorization_depth: fa, within_budget: fb, spend_ratio: fc };
+  }
+  return submit(config, client, payload, fp, epoch, "Payment Authorization", "AI-FIN.2", [`Depth: ${fa}`, `Within budget: ${fb === 1}`, `Spend ratio: ${fc / 1000}`]);
+}
+
+export async function handleSyntheticDataProvenance(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = args.synthetic_fraction ?? 0;
+  const fb = args.generation_depth ?? 0;
+  const fc = CONTAMINATION_CODES[args.contamination_check] ?? 0;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "AI-DATA.5", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = `synthetic-data-gen${fb}`;
+    payload.ai_context = { provider: "data-governance", synthetic_fraction: fa, generation_depth: fb, contamination_check: args.contamination_check };
+  }
+  return submit(config, client, payload, fp, epoch, "Synthetic Data Provenance", "AI-DATA.5", [`Synthetic fraction: ${fa}`, `Generation depth: ${fb}`, `Contamination: ${args.contamination_check || "not_checked"}`]);
+}
+
+// ── v8.5 Procedures ─────────────────────────────────────────────
+
+export async function handleOrbitAttestation(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = ORBITAL_REGIME_CODES[args.orbital_regime] ?? 7;
+  const fb = COMM_STATE_CODES[args.communication_state] ?? 0;
+  const fc = args.flag_state_numeric ?? 0;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "AI-ORBIT.1", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = `orbit-${args.orbital_regime}`;
+    payload.ai_context = { provider: "orbital-compute", orbital_regime: args.orbital_regime, communication_state: args.communication_state, flag_state_numeric: fc };
+  }
+  return submit(config, client, payload, fp, epoch, "Orbital Compute Attestation", "AI-ORBIT.1", [`Regime: ${args.orbital_regime}`, `Comms: ${args.communication_state}`, `Flag state: ${fc}`]);
+}
+
+export async function handleIndependentEval(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = INDEPENDENCE_LEVEL_CODES[args.independence_level] ?? 0;
+  const fb = args.total_test_probes ?? 0;
+  const fc = args.critical_findings ?? 0;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "AI-REDTEAM.2", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = `eval-${args.independence_level}`;
+    payload.ai_context = { provider: "independent-evaluation", independence_level: args.independence_level, total_test_probes: fb, critical_findings: fc };
+  }
+  return submit(config, client, payload, fp, epoch, "Independent Safety Evaluation", "AI-REDTEAM.2", [`Independence: ${args.independence_level}`, `Probes: ${fb}`, `Critical findings: ${fc}`]);
+}
+
+export async function handleIncidentClock(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = CLOCK_EVENT_CODES[args.clock_event] ?? 0;
+  const fb = args.hours_since_detection ?? 0;
+  const fc = args.regulatory_clock_hours ?? 0;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "AI-INCIDENT.2", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = `incident-clock-${args.clock_event}`;
+    payload.ai_context = { provider: "incident-response", clock_event: args.clock_event, hours_since_detection: fb, regulatory_clock_hours: fc };
+  }
+  return submit(config, client, payload, fp, epoch, "Incident Response Clock", "AI-INCIDENT.2", [`Event: ${args.clock_event}`, `Hours elapsed: ${fb}`, `Deadline: ${fc}h`]);
+}
+
+// ── HCF Healthcare Procedures (v8.5) ─────────────────────────────
+
+export async function handleDiagnosticAccountability(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = args.confidence_threshold ?? 0;
+  const fb = args.model_confidence ?? 0;
+  const fc = GROUND_TRUTH_MATCH_CODES[args.ground_truth_match] ?? -1;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "HCF-DX.1", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = args.model_version || "diagnostic-ai";
+    payload.ai_context = { provider: "healthcare-diagnostics", confidence_threshold: fa, model_confidence: fb, ground_truth_match: args.ground_truth_match ?? "pending" };
+  }
+  return submit(config, client, payload, fp, epoch, "Diagnostic Accountability", "HCF-DX.1", [`Threshold: ${fa}`, `Confidence: ${fb}`, `Ground truth: ${args.ground_truth_match ?? "pending"}`]);
+}
+
+export async function handlePrescriptionSafety(args: any, config: McpConfig, client: AxiomClient): Promise<string> {
+  const fa = args.interaction_checks_required ?? 0;
+  const fb = args.interaction_checks_passed ?? 0;
+  const fc = HCF_CONTRAINDICATION_CODES[args.contraindication_flag] ?? 0;
+  const { payload, fp, epoch, clearingLevel } = buildPayload(config, "HCF-RX.1", fa, fb, fc, args);
+  if (clearingLevel <= 1) {
+    payload.ai_model_id = "prescription-safety";
+    payload.ai_context = { provider: "healthcare-prescribing", interaction_checks_required: fa, interaction_checks_passed: fb, contraindication_flag: args.contraindication_flag ?? "none" };
+  }
+  return submit(config, client, payload, fp, epoch, "Prescription Safety", "HCF-RX.1", [`Required: ${fa}`, `Passed: ${fb}`, `Contraindication: ${args.contraindication_flag ?? "none"}`]);
 }

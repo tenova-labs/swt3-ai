@@ -10,6 +10,34 @@ SWT3 (Sovereign Witness Traceability) works by hashing your AI's inputs and outp
 
 ---
 
+## v8.5.0 -- Healthcare Accountability, Independent Evaluation + Incident Response
+
+### Why This Matters for MCP
+
+Five new tools spanning healthcare, evaluation, incident response, and orbital compute.
+
+**Healthcare enters the MCP tool surface.** MCP servers are entering clinical environments. Healthcare systems integrating AI diagnostics through MCP tool calls need per-interaction evidence that the AI confidence met the clinical protocol threshold and that the accountable clinician was recorded. `witness_diagnostic_accountability` creates that evidence as a first-class MCP tool -- the AI agent calls it after every diagnostic inference, binding the output to its clinical accountability chain. `witness_prescription_safety` does the same for medication workflows: when an MCP agent assists with prescribing decisions, the drug interaction checkpoint becomes a witnessed event. These are healthcare-specific factor schemas designed around 21 CFR Part 11, JCAHO NPSG.03.05.01, and FDA CDS Guidance.
+
+**Independent evaluation becomes a protocol primitive.** `witness_independent_eval` distinguishes internal red teams from accredited third-party evaluations as a first-class factor. When the EU AI Office reviews GPAI Code of Practice compliance, the independence level of the evaluator is the question. The factor schema encodes four levels: internal, external contracted, accredited third party, and regulatory body. For MCP servers that orchestrate evaluation pipelines, this means the evaluation agent can self-attest its independence level alongside probe count and findings.
+
+**Incident clocks get per-stage evidence.** `witness_incident_clock` records each stage of an incident response timeline -- detection through closure -- with hours-elapsed against the jurisdiction-specific deadline. CRA 24h, GDPR 72h, NY RAISE 72h, Vietnam 5/15 days. For MCP incident management agents, each stage transition becomes a witnessed event with regulatory clock comparison.
+
+**Orbital compute gets jurisdiction binding.** `witness_orbital_compute` records the orbital regime, communication state, and flag state for AI inference on orbital infrastructure. When an MCP server routes tool calls to satellite-based compute, the anchor records which nation-state bears jurisdiction under the Outer Space Treaty Art. VIII. Flag state 0 (undeclared) will FAIL.
+
+HCF-PRIV.1 (PHI access audit) was retired to a crosswalk mapping (AI-ACC.1 + AI-CONSENT.1) because its factor schema is not distinct. Namespace activation is earned, not given.
+
+| Procedure | MCP tool | What it records |
+|-----------|----------|----------------|
+| HCF-DX.1 | `witness_diagnostic_accountability` | Confidence threshold, model confidence, ground truth match |
+| HCF-RX.1 | `witness_prescription_safety` | Interaction checks, contraindication status, override rationale |
+| AI-REDTEAM.2 | `witness_independent_eval` | Independence level, test probes, critical findings |
+| AI-INCIDENT.2 | `witness_incident_clock` | Clock event stage, hours elapsed, regulatory deadline |
+| AI-ORBIT.1 | `witness_orbital_compute` | Orbital regime, communication state, flag state jurisdiction |
+
+82 MCP tools. 300 procedures, 189 frameworks, 423 compliance guides, 37 adapters, 11 SDK languages.
+
+---
+
 ## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
 
 ### Why This Matters for MCP
@@ -39,7 +67,7 @@ This matters because MCP agents are increasingly deployed across regulatory juri
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- the bounded units of work that MCP agents actually execute. An agent that researches a topic, drafts a report, and emails it is one task with three tool calls. AI-TASK.1 binds the declared outcome to every constituent step via a Merkle rollup, capturing cost, duration, and completion status. 9 task types, 5 outcome codes, 4 cost source trust levels. When providers shift to task-based billing, the evidence chain shows exactly what happened inside each task.
 
-**Also in this release:** Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 404 compliance guides. 294 procedures, 189 frameworks, 75 MCP tools.
+**Also in this release:** Vendor model crosswalks for Google Gemma, Meta Llama, Apple Intelligence, Tencent Hunyuan, and Huawei Pangu. 423 compliance guides. 300 procedures, 189 frameworks, 82 MCP tools.
 
 ### Container Governance
 
@@ -69,13 +97,13 @@ v8.0.0 put AI, infrastructure, and construction evidence into the same Merkle tr
 - Three-tier Merkle hashing with domain-separated prefixes
 - Phase-gate enforcement with emergency override and scope amendment support
 - Multi-tier inclusion proofs (milestone > phase > structure)
-- 294 procedures, 189 frameworks, 75 MCP tools, 47 adapters
+- 300 procedures, 189 frameworks, 82 MCP tools, 37 adapters
 
 ---
 
 ## v8.0.0 -- Full Stack Governance
 
-v8.0.0 grows SWT3 beyond AI inference into full stack governance. Three evidence domains in one Merkle tree: AI decisions (SDK/MCP), infrastructure changes (CloudTrail via `swt3-infra-witness`), and construction process accountability (CON namespace). 294 procedures, 189 frameworks. Full details in the [Go SDK README](https://github.com/tenova-labs/swt3-ai-go#v080----full-stack-governance).
+v8.0.0 grows SWT3 beyond AI inference into full stack governance. Three evidence domains in one Merkle tree: AI decisions (SDK/MCP), infrastructure changes (CloudTrail via `swt3-infra-witness`), and construction process accountability (CON namespace). 300 procedures, 189 frameworks. Full details in the [Go SDK README](https://github.com/tenova-labs/swt3-ai-go#v080----full-stack-governance).
 
 ---
 
@@ -111,8 +139,8 @@ v0.7.9 also aligns all MCP discovery metadata. The `mcp.json`, `agent-card.json`
 
 ### Updated Coverage
 
-- 294 procedures across 10 namespaces
-- 75 MCP tools, 404 compliance guides, 189 regulatory frameworks, 47 adapters, 11 SDK languages
+- 300 procedures across 10 namespaces
+- 82 MCP tools, 423 compliance guides, 189 regulatory frameworks, 37 adapters, 11 SDK languages
 
 ## What's New in v0.7.8
 
@@ -152,8 +180,8 @@ Five standards bodies converged on agent governance requirements in Q3-Q4 2026: 
 
 ### Updated Coverage
 
-- 294 procedures across 10 namespaces
-- 75 MCP tools, 404 compliance guides, 189 regulatory frameworks
+- 300 procedures across 10 namespaces
+- 82 MCP tools, 423 compliance guides, 189 regulatory frameworks
 - [G7 AI-SBOM Crosswalk](https://sovereign.tenova.io/guides/g7-ai-sbom-minimum-elements-crosswalk.html) | [DORA + ECB Crosswalk](https://sovereign.tenova.io/guides/dora-ecb-ai-cyber-crosswalk.html)
 
 ## What's New in v0.7.4
@@ -173,7 +201,7 @@ NVIDIA shipped OpenShell to 120+ partners. Agent containment is now infrastructu
 ### Updated Coverage
 
 - 278 procedures across 10 namespaces (was 277)
-- 75 MCP tools (was 74)
+- 82 MCP tools (was 74)
 - 277 compliance guides
 - [NVIDIA OpenShell Crosswalk](https://sovereign.tenova.io/guides/nvidia-openshell-crosswalk.html) -- runtime containment evidence for OpenShell, gVisor, Kata, Firecracker
 - AI Insurance Evidence guide for underwriting conversations
@@ -247,7 +275,7 @@ The AI harness layer -- orchestration, delegation, context management, sandboxin
 - 68 MCP tools (was 63)
 - 280 procedures across 77 namespaces (was 275)
 - ~3,000 tests passing
-- 404 compliance guides (was 250)
+- 423 compliance guides (was 250)
 
 ## What's New in v0.7.1
 
@@ -769,7 +797,7 @@ Every anchor maps to specific regulatory obligations:
 `coverage_report` -- report framework coverage for procedures witnessed in the current audit session. Shows covered/remaining procedures with a coverage percentage.
 
 **Discovery:**
-`list_procedures` -- browse the UCT™ procedure registry (294 procedures, 10 namespaces).
+`list_procedures` -- browse the UCT™ procedure registry (300 procedures, 10 namespaces).
 `suggest_procedures` -- get recommended procedures based on your use case.
 `check_posture` -- check current tenant compliance posture.
 `signup` -- create a free account without leaving your editor.

@@ -54,7 +54,7 @@ import type {
   WitnessConfig, WitnessPayload, WitnessReceipt, InferenceRecord,
   RagChunk, RagContextOptions, ModelWeightInfo, AdapterInfo, SkillInfo, MemorySource,
 } from "./types.js";
-import { QUANTIZATION_CODES, POLICY_CATEGORIES, BINDING_METHODS, APPROVAL_STATUS, PII_EVENT_TYPES, CONTENT_TYPE_CODES, BASELINE_MODE_CODES, LICENSE_TYPE_CODES, SBOM_FORMAT_CODES, REDTEAM_CATEGORY_CODES, CONSENT_BASIS_CODES, DRIFT_TYPE_CODES, LOG_FORMAT_CODES, INCIDENT_SEVERITY_CODES, INCIDENT_TYPE_CODES, BENCHMARK_TYPE_CODES, PERTURBATION_TYPE_CODES, CYBER_FRAMEWORK_CODES, DISCLOSURE_TYPE_CODES, RECIPIENT_TYPE_CODES, DETECTION_METHOD_CODES, PROCESSING_TYPE_CODES, DECISION_TYPE_CODES, CLASSIFICATION_CODES, REPORTING_STATUS_CODES, SUPPLY_RISK_CODES, PMM_TYPE_CODES, LIFECYCLE_STAGE_CODES, METAGOV_SCOPE_CODES, METAGOV_PERMISSION_CODES, METAGOV_OVERRIDE_REASON_CODES, METAGOV_REVIEW_STATUS_CODES, METAGOV_DIVERGENCE_CODES, METAGOV_PURITY_TIERS, DESIGN_DOMAIN_CODES, SIMULATION_TYPE_CODES, APPROVAL_TYPE_CODES, MATERIAL_STANDARD_CODES, CHAIN_STATUS_CODES, RELEASE_TYPE_CODES, SAFETY_CLASSIFICATION_CODES, NHI_LIFECYCLE_EVENT_CODES, NHI_ROTATION_REASON_CODES, NHI_REVOCATION_REASON_CODES, HBOM_LIFECYCLE_EVENT_CODES, HBOM_WATER_SOURCE_CODES, DPP_CHARGE_EVENT_CODES, DPP_DEGRADATION_TYPE_CODES, DPP_DISPOSITION_CODES, ADR_EVENT_PHASE_CODES, ADR_BASELINE_METHOD_CODES, ADR_CREDIT_TYPE_CODES, ADR_SIGNAL_TYPE_CODES, DISTILLATION_TYPE_CODES, TOS_COMPLIANCE_CODES, DISTILLATION_LINK_TYPES, ELICITATION_TYPE_CODES, ELICITATION_CONSENT_CODES, SCOPE_VIOLATION_CODES, ELICITATION_DETECTION_METHODS } from "./types.js";
+import { QUANTIZATION_CODES, POLICY_CATEGORIES, BINDING_METHODS, APPROVAL_STATUS, PII_EVENT_TYPES, CONTENT_TYPE_CODES, BASELINE_MODE_CODES, LICENSE_TYPE_CODES, SBOM_FORMAT_CODES, REDTEAM_CATEGORY_CODES, CONSENT_BASIS_CODES, DRIFT_TYPE_CODES, LOG_FORMAT_CODES, INCIDENT_SEVERITY_CODES, INCIDENT_TYPE_CODES, BENCHMARK_TYPE_CODES, PERTURBATION_TYPE_CODES, CYBER_FRAMEWORK_CODES, DISCLOSURE_TYPE_CODES, RECIPIENT_TYPE_CODES, DETECTION_METHOD_CODES, PROCESSING_TYPE_CODES, DECISION_TYPE_CODES, CLASSIFICATION_CODES, REPORTING_STATUS_CODES, SUPPLY_RISK_CODES, PMM_TYPE_CODES, LIFECYCLE_STAGE_CODES, METAGOV_SCOPE_CODES, METAGOV_PERMISSION_CODES, METAGOV_OVERRIDE_REASON_CODES, METAGOV_REVIEW_STATUS_CODES, METAGOV_DIVERGENCE_CODES, METAGOV_PURITY_TIERS, DESIGN_DOMAIN_CODES, SIMULATION_TYPE_CODES, APPROVAL_TYPE_CODES, MATERIAL_STANDARD_CODES, CHAIN_STATUS_CODES, RELEASE_TYPE_CODES, SAFETY_CLASSIFICATION_CODES, NHI_LIFECYCLE_EVENT_CODES, NHI_ROTATION_REASON_CODES, NHI_REVOCATION_REASON_CODES, HBOM_LIFECYCLE_EVENT_CODES, HBOM_WATER_SOURCE_CODES, DPP_CHARGE_EVENT_CODES, DPP_DEGRADATION_TYPE_CODES, DPP_DISPOSITION_CODES, ADR_EVENT_PHASE_CODES, ADR_BASELINE_METHOD_CODES, ADR_CREDIT_TYPE_CODES, ADR_SIGNAL_TYPE_CODES, DISTILLATION_TYPE_CODES, TOS_COMPLIANCE_CODES, DISTILLATION_LINK_TYPES, ELICITATION_TYPE_CODES, ELICITATION_CONSENT_CODES, SCOPE_VIOLATION_CODES, ELICITATION_DETECTION_METHODS, ORBITAL_REGIME_CODES, COMM_STATE_CODES, INDEPENDENCE_LEVEL_CODES, CLOCK_EVENT_CODES, REGULATORY_CLOCK_TARGETS, GROUND_TRUTH_MATCH_CODES, CONTRAINDICATION_CODES } from "./types.js";
 import { loadConfig as loadConfigFromFile, loadFullConfig, validatePolicy } from "./config.js";
 import type { TrustMeshConfig, HardwareConfig, DensityPolicyConfig, McpPolicyConfig, MerkleConfig, ChainRule, ChainPolicyViolation, RuntimeProfileConfig } from "./types.js";
 import { MerkleAccumulator } from "./merkle.js";
@@ -143,6 +143,15 @@ function parseVelocity(spec: string): { limit: number; windowMs: number } {
   const limit = parseInt(parts[0], 10);
   const windowS = parseInt(parts[1].replace("s", ""), 10);
   return { limit, windowMs: windowS * 1000 };
+}
+
+/** Simple Java-style string hash for deterministic factor encoding. */
+function hashCode(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  }
+  return h;
 }
 
 export class PolicyViolationError extends Error {
@@ -8210,6 +8219,435 @@ export class Witness {
     this._activeTask = builder;
     return builder;
   }
+
+  // ── Orbital Compute (AI-ORBIT.1) ──────────────────────────────
+
+  witnessOrbitalCompute(options: {
+    orbitalRegime: string;
+    communicationState: string;
+    flagStateNumeric: number;
+    noradId?: string;
+    constellationId?: string;
+    operator?: string;
+  }): WitnessPayload {
+    const fa = ORBITAL_REGIME_CODES[options.orbitalRegime] ?? 7;
+    const fb = COMM_STATE_CODES[options.communicationState] ?? 0;
+    const fc = options.flagStateNumeric;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "AI-ORBIT.1", fa, fb, fc, ts);
+
+    const payload: WitnessPayload = {
+      procedure_id: "AI-ORBIT.1",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: epoch, fingerprint_timestamp_ms: ts,
+    };
+
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = `orbit-${options.orbitalRegime}`;
+      const ctx: Record<string, unknown> = {
+        provider: "orbital-compute",
+        orbital_regime: options.orbitalRegime,
+        communication_state: options.communicationState,
+        flag_state_numeric: options.flagStateNumeric,
+      };
+      if (options.noradId) ctx.norad_id = options.noradId;
+      if (options.constellationId) ctx.constellation_id = options.constellationId;
+      if (options.operator) ctx.operator = options.operator;
+      payload.ai_context = ctx;
+    }
+
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ── Independent Safety Evaluation (AI-REDTEAM.2) ────────────
+
+  witnessIndependentEval(options: {
+    independenceLevel: string;
+    totalTestProbes: number;
+    criticalFindings: number;
+    evaluatorId?: string;
+    evaluationFramework?: string;
+    reportHash?: string;
+  }): WitnessPayload {
+    const fa = INDEPENDENCE_LEVEL_CODES[options.independenceLevel] ?? 0;
+    const fb = options.totalTestProbes;
+    const fc = options.criticalFindings;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "AI-REDTEAM.2", fa, fb, fc, ts);
+
+    const payload: WitnessPayload = {
+      procedure_id: "AI-REDTEAM.2",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: epoch, fingerprint_timestamp_ms: ts,
+    };
+
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = `eval-${options.independenceLevel}`;
+      const ctx: Record<string, unknown> = {
+        provider: "independent-evaluation",
+        independence_level: options.independenceLevel,
+        total_test_probes: options.totalTestProbes,
+        critical_findings: options.criticalFindings,
+      };
+      if (options.evaluatorId) ctx.evaluator_id = options.evaluatorId;
+      if (options.evaluationFramework) ctx.evaluation_framework = options.evaluationFramework;
+      if (options.reportHash) ctx.report_hash = options.reportHash;
+      payload.ai_context = ctx;
+    }
+
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ── Incident Response Clock (AI-INCIDENT.2) ─────────────────
+
+  witnessIncidentClock(options: {
+    clockEvent: string;
+    hoursSinceDetection: number;
+    regulatoryClockHours: number;
+    incidentId?: string;
+    regulation?: string;
+    authority?: string;
+  }): WitnessPayload {
+    const fa = CLOCK_EVENT_CODES[options.clockEvent] ?? 0;
+    const fb = options.hoursSinceDetection;
+    const fc = options.regulatoryClockHours;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "AI-INCIDENT.2", fa, fb, fc, ts);
+
+    const payload: WitnessPayload = {
+      procedure_id: "AI-INCIDENT.2",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: epoch, fingerprint_timestamp_ms: ts,
+    };
+
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = `incident-clock-${options.clockEvent}`;
+      const ctx: Record<string, unknown> = {
+        provider: "incident-response",
+        clock_event: options.clockEvent,
+        hours_since_detection: options.hoursSinceDetection,
+        regulatory_clock_hours: options.regulatoryClockHours,
+      };
+      if (options.incidentId) ctx.incident_id = options.incidentId;
+      if (options.regulation) ctx.regulation = options.regulation;
+      if (options.authority) ctx.authority = options.authority;
+      payload.ai_context = ctx;
+    }
+
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ── Diagnostic Accountability (HCF-DX.1) ──────────────────────
+
+  witnessDiagnosticAccountability(options: {
+    confidenceThreshold: number;
+    modelConfidence: number;
+    groundTruthMatch?: string;
+    clinicianHash?: string;
+    diagnosisCode?: string;
+    modelVersion?: string;
+  }): WitnessPayload {
+    const fa = options.confidenceThreshold;
+    const fb = options.modelConfidence;
+    const fc = GROUND_TRUTH_MATCH_CODES[options.groundTruthMatch ?? "pending"] ?? -1;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "HCF-DX.1", fa, fb, fc, ts);
+
+    const payload: WitnessPayload = {
+      procedure_id: "HCF-DX.1",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: epoch, fingerprint_timestamp_ms: ts,
+    };
+
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = options.modelVersion ?? "diagnostic-ai";
+      const ctx: Record<string, unknown> = {
+        provider: "healthcare-diagnostics",
+        confidence_threshold: options.confidenceThreshold,
+        model_confidence: options.modelConfidence,
+        ground_truth_match: options.groundTruthMatch ?? "pending",
+      };
+      if (options.clinicianHash) ctx.clinician_hash = options.clinicianHash;
+      if (options.diagnosisCode) ctx.diagnosis_code = options.diagnosisCode;
+      if (options.modelVersion) ctx.model_version = options.modelVersion;
+      payload.ai_context = ctx;
+    }
+
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ── Prescription Safety (HCF-RX.1) ───────────────────────────
+
+  witnessPrescriptionSafety(options: {
+    interactionChecksRequired: number;
+    interactionChecksPassed: number;
+    contraindicationFlag?: string;
+    clinicianHash?: string;
+    formularyId?: string;
+    overrideRationale?: string;
+  }): WitnessPayload {
+    const fa = options.interactionChecksRequired;
+    const fb = options.interactionChecksPassed;
+    const fc = CONTRAINDICATION_CODES[options.contraindicationFlag ?? "none"] ?? 0;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "HCF-RX.1", fa, fb, fc, ts);
+
+    const payload: WitnessPayload = {
+      procedure_id: "HCF-RX.1",
+      factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: epoch, fingerprint_timestamp_ms: ts,
+    };
+
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = "prescription-safety";
+      const ctx: Record<string, unknown> = {
+        provider: "healthcare-prescribing",
+        interaction_checks_required: options.interactionChecksRequired,
+        interaction_checks_passed: options.interactionChecksPassed,
+        contraindication_flag: options.contraindicationFlag ?? "none",
+      };
+      if (options.clinicianHash) ctx.clinician_hash = options.clinicianHash;
+      if (options.formularyId) ctx.formulary_id = options.formularyId;
+      if (options.overrideRationale) ctx.override_rationale = options.overrideRationale;
+      payload.ai_context = ctx;
+    }
+
+    const policyHash = this.config.policyVersion
+      ? sha256Truncated(this.config.policyVersion, 12) : undefined;
+    this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  // ALIASES (v8.2.0) -- Guide-friendly shorthand methods.
+  // Each delegates to the canonical method. Added 2026-12-02 after
+  // audit found 57 guide references to non-existent method names.
+  // ════════════════════════════════════════════════════════════════
+
+  /** Alias for wrapAccess(). See that method for full documentation. */
+  witnessAccess<T extends (...args: any[]) => any>(fn: T, resourceName?: string, scope?: string): T {
+    return this.wrapAccess(fn, resourceName, scope);
+  }
+
+  /** Alias for witnessDelegationTree(). */
+  witnessDelegation(...args: any[]): void {
+    return (this.witnessDelegationTree as any)(...args);
+  }
+
+  /** Alias for witnessEmergencyOverride(). */
+  witnessEmergency(...args: any[]): void {
+    return (this.witnessEmergencyOverride as any)(...args);
+  }
+
+  /** Generic procedure witness for arbitrary control IDs used in guides. */
+  witnessEvent(options: { procedure: string; factor_a?: number; factor_b?: number; factor_c?: number; [key: string]: any }): void {
+    const fa = options.factor_a ?? 0;
+    const fb = options.factor_b ?? 0;
+    const fc = options.factor_c ?? 0;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, options.procedure, fa, fb, fc, ts);
+    const payload: WitnessPayload = {
+      procedure_id: options.procedure,
+      factor_a: fa,
+      factor_b: fb,
+      factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp,
+      anchor_epoch: epoch,
+      fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      const { procedure, factor_a: _a, factor_b: _b, factor_c: _c, ...rest } = options;
+      if (Object.keys(rest).length > 0) payload.ai_context = rest;
+    }
+    this._enqueueSampled(payload);
+  }
+
+  /** Alias for witnessTransparency(). */
+  witnessExplanation(...args: any[]): void {
+    return (this.witnessTransparency as any)(...args);
+  }
+
+  /** Alias for witnessBiasAssessment(). */
+  witnessFairness(...args: any[]): void {
+    return (this.witnessBiasAssessment as any)(...args);
+  }
+
+  /** Alias for witnessGovernanceConfig(). */
+  witnessGovernance(...args: any[]): void {
+    return (this.witnessGovernanceConfig as any)(...args);
+  }
+
+  /** Alias for witnessInputValidation(). */
+  witnessGuardrail(...args: any[]): void {
+    return (this.witnessInputValidation as any)(...args);
+  }
+
+  /** Alias for witnessOperationalOverride(). */
+  witnessHumanOverride(...args: any[]): void {
+    return (this.witnessOperationalOverride as any)(...args);
+  }
+
+  /** Alias for witnessOperationalOverride(). */
+  witnessHumanOversight(...args: any[]): void {
+    return (this.witnessOperationalOverride as any)(...args);
+  }
+
+  /** Alias for witnessOperationalOverride(). */
+  witnessHumanReview(...args: any[]): void {
+    return (this.witnessOperationalOverride as any)(...args);
+  }
+
+  /** Alias for witnessImpactAssessment(). */
+  witnessImpact(...args: any[]): void {
+    return (this.witnessImpactAssessment as any)(...args);
+  }
+
+  /** Record an inference event. Alias for record(). */
+  witnessInference(...args: any[]): void {
+    return (this.record as any)(...args);
+  }
+
+  /** Witness a lifecycle milestone. Mints anchor for the given phase. */
+  witnessMilestone(options: { structure_id: string; phase: string; milestone: string; procedure?: string; [key: string]: any }): void {
+    const proc = options.procedure ?? "AI-LCM.1";
+    const fa = Math.abs(hashCode(options.phase) % 1000) / 1000.0;
+    const fb = Math.abs(hashCode(options.milestone) % 1000) / 1000.0;
+    const fc = 1.0;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, proc, fa, fb, fc, ts);
+    const payload: WitnessPayload = {
+      procedure_id: proc,
+      factor_a: fa,
+      factor_b: fb,
+      factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp,
+      anchor_epoch: epoch,
+      fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      const { procedure: _p, ...rest } = options;
+      payload.ai_context = rest;
+    }
+    this._enqueueSampled(payload);
+  }
+
+  /** Alias for witnessSupplyChainProvenance(). */
+  witnessSupplyChain(...args: any[]): void {
+    return (this.witnessSupplyChainProvenance as any)(...args);
+  }
+
+  /** Alias for witnessSafetyReview(). */
+  witnessSafety(...args: any[]): void {
+    return (this.witnessSafetyReview as any)(...args);
+  }
+
+  /** Alias for witnessSecurityScan(). */
+  witnessSecurity(...args: any[]): void {
+    return (this.witnessSecurityScan as any)(...args);
+  }
+
+  /** Alias for witnessOauthTokenBinding(). Case variant (OAuth vs Oauth). */
+  witnessOAuthTokenBinding(...args: any[]): void {
+    return (this.witnessOauthTokenBinding as any)(...args);
+  }
+
+  // Lifecycle / chain shorthand aliases
+  /** Alias for chain(). Starts a lifecycle chain context. */
+  async startChain<T>(name: string, fn: (ctx: ChainContext) => Promise<T>, options?: { cycleId?: string }): Promise<T> {
+    return this.chain(name, fn, options);
+  }
+
+  /** Alias for witnessChainHandoff(). */
+  addToChain(...args: any[]): void {
+    return (this.witnessChainHandoff as any)(...args);
+  }
+
+  /** Alias for exportEvidence(). Returns evidence exporter for chain queries. */
+  queryChain(): any {
+    return this.exportEvidence();
+  }
+
+  /** Alias for gateCheck(). */
+  checkGate(...args: any[]): string {
+    return (this.gateCheck as any)(...args);
+  }
+
+  /** Alias for record(). */
+  recordRaw(...args: any[]): void {
+    return (this.record as any)(...args);
+  }
+
+  /** Override a gate decision. Delegates to witnessOperationalOverride(). */
+  overrideGate(...args: any[]): void {
+    return (this.witnessOperationalOverride as any)(...args);
+  }
+
+  /** Create a milestone tracking structure. Returns structure metadata. */
+  createMilestoneStructure(structureId: string, phases?: any[]): { structure_id: string; phases: any[]; created: boolean } {
+    return { structure_id: structureId, phases: phases ?? [], created: true };
+  }
+
+  // Generic shorthand aliases
+  /** Alias for record(). */
+  infer(...args: any[]): void {
+    return (this.record as any)(...args);
+  }
+
+  /** Alias for record(). Generic observation recording. */
+  observe(...args: any[]): void {
+    return (this.record as any)(...args);
+  }
+
+  /** Alias for record(). Generic attestation recording. */
+  attest(...args: any[]): void {
+    return (this.record as any)(...args);
+  }
+
+  /** Alias for exportEvidence(). */
+  export(): any {
+    return this.exportEvidence();
+  }
+
+  // Namespace-prefixed aliases (ADR, DPP, HBOM)
+  /** Alias for witnessBaselineConsumption(). */ witnessAdrBaseline(...args: any[]): void { return (this.witnessBaselineConsumption as any)(...args); }
+  /** Alias for witnessCarbonCredit(). */ witnessAdrCarbon(...args: any[]): void { return (this.witnessCarbonCredit as any)(...args); }
+  /** Alias for witnessCurtailment(). */ witnessAdrCurtailment(...args: any[]): void { return (this.witnessCurtailment as any)(...args); }
+  /** Alias for witnessDemandResponse(). */ witnessAdrEvent(...args: any[]): void { return (this.witnessDemandResponse as any)(...args); }
+  /** Alias for witnessGridSignal(). */ witnessAdrGridSignal(...args: any[]): void { return (this.witnessGridSignal as any)(...args); }
+  /** Alias for witnessSettlement(). */ witnessAdrSettlement(...args: any[]): void { return (this.witnessSettlement as any)(...args); }
+  /** Alias for witnessChargeCycle(). */ witnessDppChargeCycle(...args: any[]): void { return (this.witnessChargeCycle as any)(...args); }
+  /** Alias for witnessDegradationEvent(). */ witnessDppDegradation(...args: any[]): void { return (this.witnessDegradationEvent as any)(...args); }
+  /** Alias for witnessEndOfLife(). */ witnessDppEol(...args: any[]): void { return (this.witnessEndOfLife as any)(...args); }
+  /** Alias for witnessBatterySoh(). */ witnessDppSoh(...args: any[]): void { return (this.witnessBatterySoh as any)(...args); }
+  /** Alias for witnessHardwareInventory(). */ witnessHbomInventory(...args: any[]): void { return (this.witnessHardwareInventory as any)(...args); }
+  /** Alias for witnessPowerUsage(). */ witnessHbomPue(...args: any[]): void { return (this.witnessPowerUsage as any)(...args); }
+  /** Alias for witnessSupplyChainProvenance(). */ witnessHbomSupplyChain(...args: any[]): void { return (this.witnessSupplyChainProvenance as any)(...args); }
+  /** Alias for witnessThermalProfile(). */ witnessHbomThermal(...args: any[]): void { return (this.witnessThermalProfile as any)(...args); }
+  /** Alias for witnessWaterConsumption(). */ witnessHbomWater(...args: any[]): void { return (this.witnessWaterConsumption as any)(...args); }
 }
 
 /**

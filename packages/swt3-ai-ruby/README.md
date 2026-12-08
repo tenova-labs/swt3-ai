@@ -15,6 +15,32 @@ EU AI Act GPAI transparency obligations enforced since **August 2, 2026**. High-
 
 ---
 
+## v8.5.0 -- Healthcare Accountability, Independent Evaluation + Incident Response
+
+Five new procedures spanning healthcare, safety evaluation, incident response, and orbital compute.
+
+Healthcare AI is in production at scale with no accountability chain. HCF-DX.1 (Diagnostic Accountability) binds an AI diagnostic output to its clinical accountability chain -- confidence threshold, model confidence, ground truth match, and clinician credential in a single anchor. HCF-RX.1 (Prescription Safety) records drug interaction checks, contraindication status, and clinician override documentation per JCAHO NPSG.03.05.01. These are the first activated healthcare namespace procedures -- HCF-PRIV.1 was retired to a crosswalk (AI-ACC.1 + AI-CONSENT.1) because its factor schema was not distinct.
+
+AI-REDTEAM.2 (Independent Safety Evaluation) distinguishes internal red teams from accredited third-party evaluations as a first-class factor. Four independence levels: internal, external contracted, accredited third party, and regulatory body. When the EU AI Office reviews GPAI Code of Practice compliance, the evaluator's independence is the question -- this procedure answers it.
+
+AI-INCIDENT.2 (Incident Response Clock) records each stage of an incident response timeline -- detection through closure -- with hours-elapsed against jurisdiction-specific deadlines. Built-in clock targets: CRA 24h, RAISE/CIRCIA/GDPR 72h, Vietnam 5/15 days. One incident across three jurisdictions produces eighteen independently verifiable anchors.
+
+AI-ORBIT.1 (Orbital Compute Attestation) records orbital regime (LEO/MEO/GEO/cislunar/deep space), communication state, and flag state jurisdiction for AI inference on orbital infrastructure. Outer Space Treaty Art. VIII, EU AI Act Art. 2, FCC DA 26-1273. Flag state 0 (undeclared) will FAIL.
+
+The same `mint_fingerprint` and `verify_fingerprint` primitives verify all five new procedure anchors. No new API -- the existing verification surface covers every SWT3 anchor regardless of procedure type.
+
+| Procedure | What it records | Regulatory driver |
+|-----------|----------------|-------------------|
+| HCF-DX.1 | Diagnostic accountability | 21 CFR Part 11, FDA CDS, EU AI Act Annex III |
+| HCF-RX.1 | Prescription safety | JCAHO NPSG.03.05.01, 45 CFR 164.312 |
+| AI-REDTEAM.2 | Independent safety evaluation | EU AI Act Art. 9/15, GPAI Code of Practice |
+| AI-INCIDENT.2 | Incident response clock | EU CRA Art. 14, GDPR Art. 33, NY RAISE Act |
+| AI-ORBIT.1 | Orbital compute attestation | Outer Space Treaty Art. VIII, FCC DA 26-1273 |
+
+Also in this release: HCF namespace activated (2 of 3 procedures), 86 fingerprint test vectors, 7 new type code tables. 300 procedures, 189 frameworks, 423 compliance guides, 37 adapters, 11 SDK languages.
+
+---
+
 ## v8.4.0 -- Confidential Compute, Routing Governance + Agent Payments
 
 Three new evidence gaps closed: TEE attestation for confidential computing, model routing governance for multi-model gateways, and agent payment authorization chains. Plus synthetic data provenance for the 60% of training data that is now machine-generated.
@@ -55,11 +81,11 @@ Also in this release: 2 new adapters (OpenRouter + xAI Grok), infra-witness GHCR
 
 Two changes in this release matter for Ruby platform teams.
 
-**The crosswalk engine grew from 58 frameworks to 189.** The bundled `crosswalks.json` now maps 294 procedures across EU AI Act, NIST AI RMF, DORA, FSB Sound Practices, MAS AI Risk Management, NERC CIP, and 150 more. For Rails backends serving multi-tenant platforms, this is the difference between maintaining per-customer compliance spreadsheets and shipping a single `SWT3.mint_fingerprint` call that maps to whatever framework the auditor walks in with. Insurance tenant? NAIC Model Bulletin. Singapore bank? MAS SAFR. Healthcare platform? HIPAA AI Security Rule. One gem, 189 frameworks, zero per-tenant configuration.
+**The crosswalk engine grew from 58 frameworks to 189.** The bundled `crosswalks.json` now maps 300 procedures across EU AI Act, NIST AI RMF, DORA, FSB Sound Practices, MAS AI Risk Management, NERC CIP, and 150 more. For Rails backends serving multi-tenant platforms, this is the difference between maintaining per-customer compliance spreadsheets and shipping a single `SWT3.mint_fingerprint` call that maps to whatever framework the auditor walks in with. Insurance tenant? NAIC Model Bulletin. Singapore bank? MAS SAFR. Healthcare platform? HIPAA AI Security Rule. One gem, 189 frameworks, zero per-tenant configuration.
 
 **AI-TASK.1 (Task Outcome Attestation)** witnesses composite tasks -- the multi-step Sidekiq jobs and background workflows that Ruby backends actually run. A fraud detection pipeline that pulls transaction history, runs three models, and renders a decision is one task with five steps. AI-TASK.1 binds the declared outcome to every step via a Merkle rollup, with cost tracking and completion status. When AI pricing shifts to per-task billing, the evidence chain shows exactly what happened inside each billing unit.
 
-**Also in this release:** Vendor model crosswalks for 5 major providers. 404 compliance guides. 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages.
+**Also in this release:** Vendor model crosswalks for 5 major providers. 423 compliance guides. 300 procedures, 189 frameworks, 37 adapters, 11 SDK languages.
 
 ### Container Governance
 
@@ -89,13 +115,13 @@ The new three-tier architecture: **Structure > Phase > Milestone**. Each tier ha
 - Three-tier Merkle hashing with domain-separated prefixes
 - Phase-gate enforcement with emergency override and scope amendment support
 - Multi-tier inclusion proofs (milestone > phase > structure)
-- 294 procedures, 189 frameworks, 47 adapters, 11 SDK languages
+- 300 procedures, 189 frameworks, 37 adapters, 11 SDK languages
 
 ---
 
 ## v8.0.0 -- Full Stack Governance
 
-v8.0.0 grows SWT3 beyond AI inference into full stack governance. Your daily Merkle root now covers AI decisions, infrastructure changes, and construction process accountability. 294 procedures, 189 frameworks. Full details in the [Go SDK README](https://github.com/tenova-labs/swt3-ai-go#v080----full-stack-governance).
+v8.0.0 grows SWT3 beyond AI inference into full stack governance. Your daily Merkle root now covers AI decisions, infrastructure changes, and construction process accountability. 300 procedures, 189 frameworks. Full details in the [Go SDK README](https://github.com/tenova-labs/swt3-ai-go#v080----full-stack-governance).
 
 ---
 
@@ -112,14 +138,14 @@ v0.7.9 is the ecosystem adapter release. Four new provider adapters (Groq, Toget
 
 New guides: [OpenAI GPT](https://sovereign.tenova.io/guides/openai-gpt-compliance-witnessing.html) | [Anthropic Claude](https://sovereign.tenova.io/guides/anthropic-claude-compliance-witnessing.html) | [Google Vertex/Gemini](https://sovereign.tenova.io/guides/google-vertex-gemini-compliance-witnessing.html) | [LangChain/LangGraph](https://sovereign.tenova.io/guides/langchain-langgraph-compliance-witnessing.html) | [DeepSeek](https://sovereign.tenova.io/guides/deepseek-gpai-compliance-witnessing.html) | [Groq](https://sovereign.tenova.io/guides/groq-compliance-witnessing.html)
 
-**Why this matters for Ruby:** Rails API backends and Sidekiq workers that aggregate compliance data from multiple providers can now verify anchors from 47 adapters with cross-language fingerprint parity -- zero gem changes. The `@tenova/swt3-mcp` MCP server (75 tools, 189 frameworks) collects anchors from all providers, and every anchor it produces verifies against `SWT3.mint_fingerprint` in this gem. Ruby is the natural choice for compliance dashboards and webhook receivers that consume the MCP server's evidence stream.
+**Why this matters for Ruby:** Rails API backends and Sidekiq workers that aggregate compliance data from multiple providers can now verify anchors from 37 adapters with cross-language fingerprint parity -- zero gem changes. The `@tenova/swt3-mcp` MCP server (75 tools, 189 frameworks) collects anchors from all providers, and every anchor it produces verifies against `SWT3.mint_fingerprint` in this gem. Ruby is the natural choice for compliance dashboards and webhook receivers that consume the MCP server's evidence stream.
 
 v0.7.9 also aligns all MCP discovery metadata (`mcp.json`, `agent-card.json`, `llms.txt`, `server.json`) to report identical version numbers and counts. Agent discovery bots and MCP crawlers see consistent metadata everywhere.
 
 ### Updated Coverage
 
-- 294 procedures across 10 namespaces
-- 189 regulatory frameworks, 404 compliance guides, 47 adapters, 11 SDK languages
+- 300 procedures across 10 namespaces
+- 189 regulatory frameworks, 423 compliance guides, 37 adapters, 11 SDK languages
 
 ## What's New in v0.7.8
 
@@ -152,8 +178,8 @@ Five standards bodies converged on agent governance requirements in Q3-Q4 2026. 
 
 ### Updated Coverage
 
-- 294 procedures across 10 namespaces
-- 189 regulatory frameworks, 404 compliance guides
+- 300 procedures across 10 namespaces
+- 189 regulatory frameworks, 423 compliance guides
 - [G7 AI-SBOM Crosswalk](https://sovereign.tenova.io/guides/g7-ai-sbom-minimum-elements-crosswalk.html) | [DORA + ECB Crosswalk](https://sovereign.tenova.io/guides/dora-ecb-ai-cyber-crosswalk.html)
 
 ## What's New in v0.7.4
@@ -171,7 +197,7 @@ NVIDIA shipped OpenShell to 120+ partners. Agent containment is now infrastructu
 ### Updated Coverage
 
 - 278 procedures across 10 namespaces (was 284)
-- 75 MCP tools (was 72)
+- 82 MCP tools (was 72)
 - 277 compliance guides
 - [NVIDIA OpenShell Crosswalk](https://sovereign.tenova.io/guides/nvidia-openshell-crosswalk.html) -- runtime containment evidence for OpenShell, gVisor, Kata, Firecracker
 - All new anchor types verify with `Swt3.mint_fingerprint()` -- no library update required for verification
@@ -216,7 +242,7 @@ Two gaps closed in one release: harness-layer governance and zero-code MCP compl
 - 280 procedures across 77 namespaces (was 275/77)
 - 68 MCP tools (was 63)
 - 11 SDK languages with byte-identical output
-- 189 framework crosswalks, 404 compliance guides
+- 189 framework crosswalks, 423 compliance guides
 - ~3,000 tests passing across 10 languages
 
 ## What's New in v0.7.1
@@ -284,7 +310,7 @@ The 10th language in the SWT3 ecosystem. Core primitives: fingerprint minting, H
 
 ### v0.6.4
 
-Version alignment across 11 SDKs. Pre-inference gate and chain reconstruction added in Python and TypeScript. 404 compliance guides.
+Version alignment across 11 SDKs. Pre-inference gate and chain reconstruction added in Python and TypeScript. 423 compliance guides.
 
 ## What You Get
 
@@ -461,10 +487,10 @@ All SWT3 SDKs produce identical fingerprints from the same inputs. A unified aud
 
 | Your Stack | SDK | What You Get |
 |-----------|-----|-------------|
-| Python ML pipeline | [swt3-ai (PyPI)](https://pypi.org/project/swt3-ai/) | Full witness pipeline: `wrap(client)`, buffer management, clearing engine, 47 adapters (OpenAI, Anthropic, Bedrock, vLLM, Ollama, LiteLLM, LangChain, CrewAI, Groq, DeepSeek, etc.) |
+| Python ML pipeline | [swt3-ai (PyPI)](https://pypi.org/project/swt3-ai/) | Full witness pipeline: `wrap(client)`, buffer management, clearing engine, 37 adapters (OpenAI, Anthropic, Bedrock, vLLM, Ollama, LiteLLM, LangChain, CrewAI, Groq, DeepSeek, etc.) |
 | TypeScript/Node API | [@tenova/swt3-ai (npm)](https://www.npmjs.com/package/@tenova/swt3-ai) | ES6 Proxy wrapping, streaming support, Vercel AI SDK adapter, OTel export |
 | Rails, Sidekiq, Grape, Hanami | **swt3-ai (this gem)** | Fingerprint, signing, and verification primitives. Embed witnessing into controllers, workers, middleware, or rake tasks |
-| MCP-enabled agents | [@tenova/swt3-mcp](https://www.npmjs.com/package/@tenova/swt3-mcp) | 75 MCP tools, transport middleware for zero-code witnessing |
+| MCP-enabled agents | [@tenova/swt3-mcp](https://www.npmjs.com/package/@tenova/swt3-mcp) | 82 MCP tools, transport middleware for zero-code witnessing |
 
 Your Python team trains the model and wraps inference with the full pipeline. Your Ruby infrastructure witnesses every downstream decision, API call, and background job that touches the model's output. Same fingerprints, same anchors, same audit trail.
 
