@@ -1,11 +1,11 @@
 /**
- * SWT3 AI Witness SDK -- Hierarchical Milestone Merkle Trees (PPA #34).
+ * SWT3 AI Witness SDK -- Hierarchical Milestone Merkle Trees.
  *
  * Three-tier Merkle tree for phased physical processes.
  * Uses domain-separated prefixes at each tier to prevent cross-tier
- * hash collisions (Claim 1 c/e/f/g).
+ * hash collisions.
  *
- * Patent pending (PPA #34, 22 claims).
+ * Patent pending. See LICENSE for details.
  */
 
 import { createHash } from "crypto";

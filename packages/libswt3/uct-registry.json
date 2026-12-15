@@ -528,7 +528,7 @@
     "AI-GRD.1": {
       "procedure_id": "AI-GRD.1",
       "parent_control": "AI-GRD",
-      "title": "Guardrail Enforcement \u2014 Required Safety Filters Active",
+      "title": "Guardrail Enforcement — Required Safety Filters Active",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_GUARDRAIL_ENFORCEMENT",
@@ -559,14 +559,16 @@
         "ISO-42001": "A.8.3",
         "NIST-AI-RMF": "GOVERN 1.5",
         "OWASP-AGENTIC": "MCP-03",
-        "SG-IMDA-AGENTIC": "MGF-3.1"
+        "SG-IMDA-AGENTIC": "MGF-3.1",
+        "PH-EO131": "Standards and Assurance",
+        "EU-PLD": "Art.6(1) (foreseeable use)"
       },
       "namespace": "AI"
     },
     "AI-GRD.2": {
       "procedure_id": "AI-GRD.2",
       "parent_control": "AI-GRD",
-      "title": "Content Safety Filter \u2014 Output Classification Passed",
+      "title": "Content Safety Filter — Output Classification Passed",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_CONTENT_SAFETY",
@@ -602,7 +604,7 @@
     "AI-INF.1": {
       "procedure_id": "AI-INF.1",
       "parent_control": "AI-INF",
-      "title": "Inference Provenance \u2014 Prompt/Response Hash Capture",
+      "title": "Inference Provenance — Prompt/Response Hash Capture",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_INFERENCE_PROVENANCE",
@@ -632,14 +634,16 @@
         "EU-AI-ACT": "Art.12(1)",
         "FIVE-EYES-AGENTIC": "FE-2,FE-4",
         "NIST-AI-RMF": "MAP 2.3",
-        "SR-11-7": "IV.A"
+        "SR-11-7": "IV.A",
+        "PH-EO131": "Risk-Based Policy",
+        "EU-PLD": "Art.4(1) (product definition)"
       },
       "namespace": "AI"
     },
     "AI-INF.2": {
       "procedure_id": "AI-INF.2",
       "parent_control": "AI-INF",
-      "title": "Inference Latency \u2014 Response Time Within Threshold",
+      "title": "Inference Latency — Response Time Within Threshold",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_INFERENCE_LATENCY",
@@ -675,7 +679,7 @@
     "AI-MDL.1": {
       "procedure_id": "AI-MDL.1",
       "parent_control": "AI-MDL",
-      "title": "Model Weight Integrity \u2014 Deployed Hash Matches Approved",
+      "title": "Model Weight Integrity — Deployed Hash Matches Approved",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_MODEL_INTEGRITY",
@@ -715,7 +719,7 @@
     "AI-MDL.2": {
       "procedure_id": "AI-MDL.2",
       "parent_control": "AI-MDL",
-      "title": "Model Version Tracking \u2014 Version Identifier Recorded",
+      "title": "Model Version Tracking — Version Identifier Recorded",
       "category": "AI",
       "scope": "ai_governance",
       "check_type": "AI_MODEL_VERSION",
@@ -4080,7 +4084,7 @@
     "VARP-BASELINE": {
       "procedure_id": "VARP-BASELINE",
       "parent_control": "SI-2",
-      "title": "VARP Baseline \u2014 All remediations completed",
+      "title": "VARP Baseline — All remediations completed",
       "category": "linux_infra",
       "scope": "linux_infra",
       "check_type": "VARP Baseline Completeness",
@@ -4109,7 +4113,7 @@
     "VARP-FLAGGED-REM": {
       "procedure_id": "VARP-FLAGGED-REM",
       "parent_control": "SI-2",
-      "title": "VARP Flagged Items \u2014 All critical findings resolved",
+      "title": "VARP Flagged Items — All critical findings resolved",
       "category": "linux_infra",
       "scope": "linux_infra",
       "check_type": "VARP Flagged Items Remediation",
@@ -4206,7 +4210,8 @@
         "NIST-800-53": "AU-11",
         "NIST-AI-RMF": "GOVERN 1.4",
         "NIS-2": "Art.21(2)(f)",
-        "SG-IMDA-AGENTIC": "MGF-4.2"
+        "SG-IMDA-AGENTIC": "MGF-4.2",
+        "EU-PLD": "Art.9/10, Art.14(2) (evidence retention)"
       },
       "namespace": "AI"
     },
@@ -4411,6 +4416,81 @@
       },
       "frameworks": {
         "SR-11-7": "SR11-7.VIII"
+      },
+      "namespace": "FIN"
+    },
+    "FIN-ADV.1": {
+      "procedure_id": "FIN-ADV.1",
+      "parent_control": "FIN-ADV",
+      "title": "Adverse Action and Suitability Witness",
+      "category": "FIN",
+      "scope": "financial_services",
+      "check_type": "FIN_ADVERSE_ACTION",
+      "factors": {
+        "factor_a": {
+          "label": "adverse_action_threshold",
+          "description": "Minimum decision score required for approval under the applicable lending or suitability standard.",
+          "default": 0.70,
+          "regulatory_ref": "ECOA 12 CFR 1002.9; SR 26-2 Sec. IV"
+        },
+        "factor_b": {
+          "label": "decision_score",
+          "description": "The model's output score for the applicant or product recommendation.",
+          "regulatory_ref": "CFPB 2026-03; MAS AI Guidelines"
+        },
+        "factor_c": {
+          "label": "decision_category",
+          "description": "Decision category code: 1=credit_denial, 2=credit_limitation, 3=rate_differential, 4=conditional_approval, 5=suitability_fail.",
+          "regulatory_ref": "ECOA 12 CFR 1002.9(a)(2); FSB Sound Practices"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_b >= factor_a",
+        "description": "Confirms the decision score meets or exceeds the adverse action threshold. Decision category recorded for regulatory audit trail."
+      },
+      "frameworks": {
+        "SR-11-7": "SR11-7.IV.B",
+        "SR-26-2": "SR26-2.IV",
+        "CFPB-2026-03": "Fair Lending",
+        "MAS-AI-GUIDELINES": "FEAT Fairness",
+        "FSB-AI-SOUND-PRACTICES": "SPF.3"
+      },
+      "namespace": "FIN"
+    },
+    "FIN-EXEC.1": {
+      "procedure_id": "FIN-EXEC.1",
+      "parent_control": "FIN-EXEC",
+      "title": "Autonomous Execution Gate",
+      "category": "FIN",
+      "scope": "financial_services",
+      "check_type": "FIN_EXECUTION_GATE",
+      "factors": {
+        "factor_a": {
+          "label": "execution_limit",
+          "description": "Maximum authorized value for the execution boundary (units depend on limit_type).",
+          "regulatory_ref": "SR 26-2 Sec. V; BSA-AML 31 USC 5318"
+        },
+        "factor_b": {
+          "label": "observed_value",
+          "description": "Actual value at time of execution check.",
+          "regulatory_ref": "SR 26-2 Sec. V; SEC AI Disclosure"
+        },
+        "factor_c": {
+          "label": "limit_type",
+          "description": "Execution limit type code: 1=volume, 2=concentration, 3=velocity, 4=counterparty, 5=circuit_breaker.",
+          "regulatory_ref": "SR 26-2 Sec. V; AGENTIC-PAYMENT x402"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_b <= factor_a",
+        "description": "Confirms the execution value is within the authorized limit. Limit type recorded for audit classification."
+      },
+      "frameworks": {
+        "SR-11-7": "SR11-7.V.A",
+        "SR-26-2": "SR26-2.V",
+        "BSA-AML-AI": "31USC5318",
+        "SEC-AI-DISC": "Reg S-K Item 106",
+        "AGENTIC-PAYMENT": "x402"
       },
       "namespace": "FIN"
     },
@@ -4837,7 +4917,9 @@
         "TX-TRAIGA": "Sec.224.105",
         "NYC-LL144": "Sec.20-871(a)",
         "NERC-CIP": "CIP-003-9 R1.4",
-        "ITU-T": "Y.3176"
+        "ITU-T": "Y.3176",
+        "PH-EO131": "Fairness and Equity",
+        "EU-PLD": "Art.6(1) (non-discrimination)"
       },
       "namespace": "AI"
     },
@@ -4919,7 +5001,9 @@
         "TX-TRAIGA": "Sec.224.107",
         "NYC-LL144": "Sec.20-871(d)",
         "NERC-CIP": "CIP-011-3 R1",
-        "ITU-T": "Y.3176"
+        "ITU-T": "Y.3176",
+        "PH-EO131": "Standards and Assurance",
+        "EU-PLD": "Art.10(2)(b) (safety compliance)"
       },
       "namespace": "AI"
     },
@@ -5218,7 +5302,9 @@
         "SG-IMDA-AGENTIC": "MGF-3.3",
         "TX-TRAIGA": "Sec.224.106",
         "NERC-CIP": "CIP-004-7 R1",
-        "ITU-T": "Y.3176"
+        "ITU-T": "Y.3176",
+        "PH-EO131": "Human Centricity",
+        "EU-PLD": "Art.10(3) (complexity presumption)"
       },
       "namespace": "AI"
     },
@@ -5255,7 +5341,8 @@
         "EU-AI-ACT": "Art.14(4)(d)",
         "FIVE-EYES-AGENTIC": "FE-5",
         "ISO-42001": "A.8.5",
-        "NIST-AI-RMF": "MANAGE 4.1"
+        "NIST-AI-RMF": "MANAGE 4.1",
+        "PH-EO131": "Human Centricity"
       },
       "namespace": "AI"
     },
@@ -5299,7 +5386,9 @@
         "TX-TRAIGA": "Sec.224.104",
         "NYC-LL144": "Sec.20-871(b)",
         "NERC-CIP": "CIP-003-9 R1.3",
-        "ITU-T": "Y.3176"
+        "ITU-T": "Y.3176",
+        "PH-EO131": "Transparency and Explainability",
+        "EU-PLD": "Art.10(3) (complexity presumption)"
       },
       "namespace": "AI"
     },
@@ -5458,7 +5547,8 @@
         "ISO-42001": "A.6.2.4",
         "NIST-800-53": "CM-8",
         "NIST-AI-RMF": "MAP 1.1",
-        "NERC-CIP": "CIP-003-9 R3"
+        "NERC-CIP": "CIP-003-9 R3",
+        "IETF-WAG": "iss (Platform Registry)"
       },
       "namespace": "AI"
     },
@@ -5571,7 +5661,8 @@
         "ISO-42001": "A.8.5",
         "NIST-AI-RMF": "GOVERN 1.7",
         "OWASP-AGENTIC": "MCP-02,MCP-05",
-        "SG-IMDA-AGENTIC": "MGF-3.2"
+        "SG-IMDA-AGENTIC": "MGF-3.2",
+        "IETF-WAG": "aud (Resource Access)"
       },
       "namespace": "AI"
     },
@@ -5611,7 +5702,9 @@
         "NIS-2": "Art.21(2)(i)",
         "CA-SB-942": "Sec.22757.5(d)",
         "SG-IMDA-AGENTIC": "MGF-2.1",
-        "NERC-CIP": "CIP-007-6 R5"
+        "NERC-CIP": "CIP-007-6 R5",
+        "IETF-WAG": "sub (Agent Identity)",
+        "PH-EO131": "Accountability and Integrity"
       },
       "namespace": "AI"
     },
@@ -5653,7 +5746,8 @@
         "NIS-2": "Art.21(2)(i)",
         "CA-SB-942": "Sec.22757.5(e)",
         "SG-IMDA-AGENTIC": "MGF-2.2",
-        "NERC-CIP": "CIP-004-7 R3"
+        "NERC-CIP": "CIP-004-7 R3",
+        "IETF-WAG": "Authorization Decision"
       },
       "namespace": "AI"
     },
@@ -5690,7 +5784,8 @@
         "GDPR": "Art.17",
         "NIST-800-53": "SI-7",
         "NIST-AI-RMF": "MANAGE 2.4",
-        "NERC-CIP": "CIP-004-7 R4"
+        "NERC-CIP": "CIP-004-7 R4",
+        "EU-PLD": "Art.7(2)(d) (recall, withdrawal)"
       },
       "namespace": "AI"
     },
@@ -6170,7 +6265,8 @@
         "SR-11-7": "II.A",
         "NIS-2": "Art.21(2)(a)",
         "KR-AI-BASIC": "Art.27",
-        "TX-TRAIGA": "Sec.224.103"
+        "TX-TRAIGA": "Sec.224.103",
+        "PH-EO131": "Risk-Based Policy"
       },
       "namespace": "AI"
     },
@@ -6357,7 +6453,8 @@
         "ISO-42001": "A.6.2.4",
         "NIST-AI-RMF": "GOVERN 1.2",
         "OWASP-AGENTIC": "MCP-04",
-        "SR-11-7": "III.B"
+        "SR-11-7": "III.B",
+        "EU-PLD": "Art.7(2)(e) (weight integrity)"
       },
       "namespace": "AI"
     },
@@ -6653,7 +6750,8 @@
         "NIS-2": "Art.21(2)(d),Art.21(2)(j)",
         "SG-IMDA-AGENTIC": "MGF-5.1",
         "NERC-CIP": "CIP-012-1 R1.2",
-        "3GPP-R19": "TR 28.908"
+        "3GPP-R19": "TR 28.908",
+        "IETF-WAG": "Platform Trust"
       },
       "namespace": "AI"
     },
@@ -6773,7 +6871,8 @@
         "SG-IMDA-AGENTIC": "MGF-4.1",
         "NERC-CIP": "CIP-012-1 R1",
         "3GPP-R19": "TS 28.310",
-        "ITU-T": "Y.3172"
+        "ITU-T": "Y.3172",
+        "EU-PLD": "Art.7(2)(f), Art.16 (supply chain, platform)"
       },
       "namespace": "AI"
     },
@@ -6849,7 +6948,9 @@
         "NIS-2": "Art.21(2)(c)",
         "KR-AI-BASIC": "Art.26",
         "NERC-CIP": "CIP-002-7 R1",
-        "ITU-T": "Y.3176"
+        "ITU-T": "Y.3176",
+        "PH-EO131": "Security and Safety",
+        "EU-PLD": "Art.6(1) (defectiveness)"
       },
       "namespace": "AI"
     },
@@ -7110,7 +7211,8 @@
         "EU-AI-ACT": "Art.50(2)",
         "GPAI-CoP": "Transparency",
         "ISO-42001": "A.8.3",
-        "NIST-AI-RMF": "GOVERN 1.7"
+        "NIST-AI-RMF": "GOVERN 1.7",
+        "PH-EO131": "Risk-Based Policy"
       },
       "namespace": "AI"
     },
@@ -7146,7 +7248,9 @@
         "EU-AI-ACT": "Art.9(2)(b)",
         "ISO-42001": "A.6.2.4",
         "NIST-800-53": "CM-2",
-        "NIST-AI-RMF": "MEASURE 2.6"
+        "NIST-AI-RMF": "MEASURE 2.6",
+        "PH-EO131": "Standards and Assurance",
+        "EU-PLD": "Art.11 (development risk)"
       },
       "namespace": "AI"
     },
@@ -7222,7 +7326,8 @@
         "ISO-42001": "A.6.2.4",
         "NIST-AI-RMF": "MAP 1.1",
         "NIS-2": "Art.21(2)(e)",
-        "NERC-CIP": "CIP-013-2 R3"
+        "NERC-CIP": "CIP-013-2 R3",
+        "EU-PLD": "Art.7(2)(f) (component liability)"
       },
       "namespace": "AI"
     },
@@ -7298,7 +7403,8 @@
         "EU-AI-ACT": "Art.10",
         "GDPR": "Art.6/7",
         "ISO-42001": "A.8.2",
-        "NIST-AI-RMF": "GOVERN 1.5"
+        "NIST-AI-RMF": "GOVERN 1.5",
+        "PH-EO131": "Enabling Resources (RA 10173)"
       },
       "namespace": "AI"
     },
@@ -7376,7 +7482,8 @@
         "NIS-2": "Art.21(2)(f)",
         "NERC-CIP": "CIP-010-4 R1",
         "3GPP-R19": "TS 23.288",
-        "ITU-T": "Y.3172"
+        "ITU-T": "Y.3172",
+        "PH-EO131": "Risk-Based Policy"
       },
       "namespace": "AI"
     },
@@ -7418,7 +7525,10 @@
         "NIS-2": "Art.21(2)(a)",
         "CA-SB-942": "Sec.22757.5(a)",
         "NYC-LL144": "Sec.20-871(c)",
-        "NERC-CIP": "CIP-003-9 R4"
+        "NERC-CIP": "CIP-003-9 R4",
+        "IETF-WAG": "jti (Non-repudiation)",
+        "PH-EO131": "Accountability and Integrity",
+        "EU-PLD": "Art.9/10 (evidence disclosure)"
       },
       "namespace": "AI"
     },
@@ -7458,7 +7568,9 @@
         "NIST-AI-RMF": "MANAGE 3.2",
         "NIS-2": "Art.21(2)(b)",
         "NERC-CIP": "CIP-008-6 R1",
-        "ITU-T": "Y.3180"
+        "ITU-T": "Y.3180",
+        "PH-EO131": "Security and Safety",
+        "EU-PLD": "Art.7(2)(d) (incident, recall trigger)"
       },
       "namespace": "AI"
     },
@@ -7499,7 +7611,8 @@
         "NIS-2": "Art.21(2)(f)",
         "NERC-CIP": "CIP-010-4 R3",
         "3GPP-R19": "TS 23.288",
-        "ITU-T": "Y.3172"
+        "ITU-T": "Y.3172",
+        "EU-PLD": "Art.10(2)(b) (safety compliance)"
       },
       "namespace": "AI"
     },
@@ -7537,7 +7650,8 @@
         "ISO-42001": "A.6.2.6",
         "NIST-AI-RMF": "MEASURE 2.6",
         "SR-11-7": "IV.A",
-        "NERC-CIP": "CIP-009-6 R2"
+        "NERC-CIP": "CIP-009-6 R2",
+        "EU-PLD": "Art.10(2)(b) (safety compliance)"
       },
       "namespace": "AI"
     },
@@ -7619,7 +7733,9 @@
         "TX-TRAIGA": "Sec.224.104",
         "NYC-LL144": "Sec.20-871(b)",
         "NERC-CIP": "CIP-003-9 R1.2",
-        "ITU-T": "Y.3176"
+        "ITU-T": "Y.3176",
+        "PH-EO131": "Transparency and Explainability",
+        "EU-PLD": "Art.10(3) (complexity presumption)"
       },
       "namespace": "AI"
     },
@@ -7694,7 +7810,8 @@
         "NIST-800-53": "RA-3",
         "NIST-AI-RMF": "MAP 5.2",
         "KR-AI-BASIC": "Art.27",
-        "NERC-CIP": "CIP-002-7 R1.3"
+        "NERC-CIP": "CIP-002-7 R1.3",
+        "PH-EO131": "Enabling Resources (NPC Advisory 2024-04)"
       },
       "namespace": "AI"
     },
@@ -7806,7 +7923,9 @@
         "NIST-800-53": "SA-4",
         "NIST-AI-RMF": "MEASURE 3.1",
         "NERC-CIP": "CIP-013-2 R1",
-        "3GPP-R19": "TS 33.501"
+        "3GPP-R19": "TS 33.501",
+        "PH-EO131": "Enabling Resources",
+        "EU-PLD": "Art.7(2)(f), Art.16 (supplier, platform)"
       },
       "namespace": "AI"
     },
@@ -8256,7 +8375,9 @@
         "ISO-42001": "6.1.2",
         "FIVE-EYES-AGENTIC": "Principle 5",
         "NERC-CIP": "CIP-010-4 R1.6",
-        "3GPP-R19": "TS 28.105"
+        "3GPP-R19": "TS 28.105",
+        "IETF-WAG": "Agent Lifecycle",
+        "EU-PLD": "Art.6(1)(c) (failure to update)"
       },
       "namespace": "AI"
     },
@@ -8684,7 +8805,8 @@
         "EU-AI-ACT": "Art.15",
         "NIST-AI-RMF": "MAP 2.3",
         "NIST-800-53": "SA-11",
-        "SR-11-7": "IV.A"
+        "SR-11-7": "IV.A",
+        "PH-EO131": "Standards and Assurance"
       },
       "namespace": "AI"
     },
@@ -9003,7 +9125,8 @@
         "EU-AI-ACT": "Art.14",
         "NIST-AI-RMF": "GOVERN 1.4",
         "SINGAPORE-IMDA": "Agentic Framework",
-        "ISO-42001": "A.4.3"
+        "ISO-42001": "A.4.3",
+        "IETF-WAG": "Delegation Boundary"
       },
       "namespace": "AI"
     },
@@ -9150,7 +9273,8 @@
         "NIST-800-53": "IA-9",
         "EU-AI-ACT": "Art.15(3)",
         "FIVE-EYES-AGENTIC": "FE-3",
-        "ISO-42001": "A.8.1"
+        "ISO-42001": "A.8.1",
+        "IETF-WAG": "Server Authentication"
       },
       "namespace": "AI"
     },
@@ -9261,7 +9385,8 @@
         "NIST-AI-RMF": "MANAGE 2.4",
         "FIVE-EYES-AGENTIC": "FE-3",
         "OWASP-AGENTIC": "MCP-07",
-        "NIS-2": "Art.21(2)(i)"
+        "NIS-2": "Art.21(2)(i)",
+        "IETF-WAG": "scope (Scope Attestation)"
       },
       "namespace": "NHI"
     },
@@ -9299,7 +9424,8 @@
         "NIST-AI-RMF": "GOVERN 1.7",
         "FIVE-EYES-AGENTIC": "FE-3",
         "OWASP-AGENTIC": "MCP-01",
-        "NIS-2": "Art.21(2)(i)"
+        "NIS-2": "Art.21(2)(i)",
+        "IETF-WAG": "iat (Credential Lifecycle)"
       },
       "namespace": "NHI"
     },
@@ -9337,7 +9463,8 @@
         "NIST-AI-RMF": "MANAGE 2.4",
         "FIVE-EYES-AGENTIC": "FE-4",
         "OWASP-AGENTIC": "MCP-07",
-        "NIS-2": "Art.21(2)(d)"
+        "NIS-2": "Art.21(2)(d)",
+        "IETF-WAG": "Privilege Change"
       },
       "namespace": "NHI"
     },
@@ -9375,7 +9502,8 @@
         "NIST-AI-RMF": "MANAGE 4.2",
         "FIVE-EYES-AGENTIC": "FE-3",
         "OWASP-AGENTIC": "MCP-01",
-        "NIS-2": "Art.21(2)(i)"
+        "NIS-2": "Art.21(2)(i)",
+        "IETF-WAG": "exp (Credential Rotation)"
       },
       "namespace": "NHI"
     },
@@ -9413,7 +9541,8 @@
         "NIST-AI-RMF": "MANAGE 2.4",
         "FIVE-EYES-AGENTIC": "FE-4",
         "OWASP-AGENTIC": "MCP-07,MCP-09",
-        "NIS-2": "Art.21(2)(d)"
+        "NIS-2": "Art.21(2)(d)",
+        "IETF-WAG": "Agent Delegation"
       },
       "namespace": "NHI"
     },
@@ -9451,7 +9580,8 @@
         "NIST-AI-RMF": "MANAGE 4.2",
         "FIVE-EYES-AGENTIC": "FE-3",
         "OWASP-AGENTIC": "MCP-01",
-        "NIS-2": "Art.21(2)(i)"
+        "NIS-2": "Art.21(2)(i)",
+        "IETF-WAG": "Credential Revocation"
       },
       "namespace": "NHI"
     },
@@ -10173,7 +10303,8 @@
         "NIST-800-53": "IA-9",
         "EU-AI-ACT": "Art.15(3)",
         "FIVE-EYES-AGENTIC": "FE-3",
-        "ISO-42001": "A.8.1"
+        "ISO-42001": "A.8.1",
+        "IETF-WAG": "OAuth Token Binding"
       },
       "namespace": "AI"
     },
@@ -10828,7 +10959,7 @@
   "namespaces": {
     "AI": "Artificial Intelligence governance, model integrity, inference witnessing (140 procedures)",
     "INF": "Infrastructure controls, OS hardening, network, database, web, container, endpoint",
-    "FIN": "Financial services model risk management, SR 11-7 / OCC 2011-12 compliance",
+    "FIN": "Financial services model risk management, SR 11-7 / SR 26-2 compliance (7 procedures)",
     "CON": "Construction site accountability, structural verification, OSHA 1926 compliance",
     "HCF": "Healthcare AI accountability, diagnostic traceability, HIPAA / 21 CFR Part 11 compliance",
     "NHI": "Non-Human Identity governance, credential lifecycle witnessing, agent delegation auditing (6 procedures)",

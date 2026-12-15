@@ -1007,7 +1007,9 @@ class Witness:
             - Mistral (auto-detected)
             - IBM watsonx ModelInference (auto-detected)
             - litellm module (auto-detected)
+            - Fireworks AI via OpenAI client with base_url fireworks.ai (auto-detected)
             - vLLM via wrap_vllm() (explicit -- port 8000 too generic)
+            - TGI via wrap_tgi() (explicit -- port 8080 too generic)
             - LangChain via SWT3CallbackHandler (callback, not proxy)
 
         Returns a proxy that behaves identically to the original client
@@ -1053,6 +1055,10 @@ class Witness:
             if is_grok_url(client):
                 from .adapters.grok import wrap_grok
                 return wrap_grok(client, self)
+            from .adapters.fireworks import is_fireworks_url
+            if is_fireworks_url(client):
+                from .adapters.fireworks import wrap_fireworks
+                return wrap_fireworks(client, self)
             from .adapters.groq import is_groq_url
             if is_groq_url(client):
                 from .adapters.groq import wrap_groq
@@ -1082,9 +1088,9 @@ class Witness:
 
         raise TypeError(
             f"Unsupported client type: {type(client).__name__}. "
-            f"Supported: openai.OpenAI, AzureOpenAI, Ollama, DeepSeek, Groq, Together, "
+            f"Supported: openai.OpenAI, AzureOpenAI, Ollama, DeepSeek, Groq, Together, Fireworks, "
             f"anthropic.Anthropic, boto3 BedrockRuntimeClient, Mistral, "
-            f"ibm-watsonx-ai ModelInference, litellm, vLLM (via wrap_vllm)."
+            f"ibm-watsonx-ai ModelInference, litellm, vLLM (via wrap_vllm), TGI (via wrap_tgi)."
         )
 
     def gate_check(self, messages: Any = None, model: str = "unknown") -> str:
@@ -7353,6 +7359,143 @@ class Witness:
             if payment_method:
                 ctx["payment_method"] = payment_method
             payload.ai_context = ctx
+        self._enqueue_sampled(payload)
+        return payload
+
+    # ── Adverse Action / Suitability Witness (FIN-ADV.1) ─────────────
+
+    def witness_adverse_action(
+        self,
+        decision_score: float,
+        decision_category: str,
+        *,
+        adverse_action_threshold: float = 0.70,
+        model_id: Optional[str] = None,
+        applicant_hash: Optional[str] = None,
+        regulation_ref: Optional[str] = None,
+        explanation_method: Optional[str] = None,
+    ) -> WitnessPayload:
+        """Witness adverse action / suitability decision (FIN-ADV.1).
+
+        Records evidence when an AI model contributes to a credit,
+        lending, insurance, or suitability decision that may trigger
+        adverse action notice requirements.
+
+        Evaluation: PASS if decision_score >= adverse_action_threshold.
+
+        Crosswalked to: SR 11-7, SR 26-2, CFPB-2026-03,
+        MAS-AI-GUIDELINES, FSB-AI-SOUND-PRACTICES.
+
+        Args:
+            decision_score: Model output score (0.0-1.0).
+            decision_category: Decision type (e.g. "credit", "insurance",
+                "suitability", "lending", "underwriting").
+            adverse_action_threshold: Minimum score to avoid adverse
+                action (default 0.70).
+            model_id: Model identifier.
+            applicant_hash: SHA-256 hash of applicant identifier.
+            regulation_ref: Applicable regulation (e.g. "ECOA",
+                "FCRA", "SR-11-7").
+            explanation_method: Explainability method used (e.g.
+                "SHAP", "LIME", "counterfactual").
+
+        Returns:
+            WitnessPayload for the FIN-ADV.1 anchor.
+        """
+        fa = float(adverse_action_threshold)
+        fb = float(decision_score)
+        fc = float(self.ADVERSE_ACTION_CATEGORY_CODES.get(decision_category, 0))
+
+        payload = self._mint_and_sign("FIN-ADV.1", fa, fb, fc)
+
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = model_id or f"adverse-action-{decision_category}"
+            ctx: Dict[str, Any] = {
+                "provider": "adverse-action-witness",
+                "decision_category": decision_category,
+                "threshold_met": decision_score >= adverse_action_threshold,
+            }
+            if applicant_hash:
+                ctx["applicant_hash"] = applicant_hash
+            if regulation_ref:
+                ctx["regulation_ref"] = regulation_ref
+            if explanation_method:
+                ctx["explanation_method"] = explanation_method
+            payload.ai_context = ctx
+
+        self._enqueue_sampled(payload)
+        return payload
+
+    ADVERSE_ACTION_CATEGORY_CODES = {
+        "credit": 0, "insurance": 1, "suitability": 2,
+        "lending": 3, "underwriting": 4,
+    }
+
+    # ── Autonomous Execution Gate (FIN-EXEC.1) ───────────────────────
+
+    EXECUTION_LIMIT_TYPE_CODES = {
+        "volume": 1, "concentration": 2, "velocity": 3,
+        "counterparty": 4, "circuit_breaker": 5,
+    }
+
+    def witness_execution_gate(
+        self,
+        observed_value: float,
+        limit_type: str,
+        *,
+        execution_limit: float = 1000000.0,
+        model_id: Optional[str] = None,
+        instrument_hash: Optional[str] = None,
+        venue: Optional[str] = None,
+        algo_id: Optional[str] = None,
+    ) -> WitnessPayload:
+        """Witness autonomous execution gate check (FIN-EXEC.1).
+
+        Records evidence when an AI agent checks whether a proposed
+        trade, payment, or autonomous action falls within defined
+        risk limits before execution.
+
+        Evaluation: PASS if observed_value <= execution_limit.
+
+        Limit types: volume (1), concentration (2), velocity (3),
+        counterparty (4), circuit_breaker (5).
+
+        Crosswalked to: SR 11-7, SR 26-2, BSA-AML-AI, SEC-AI-DISC,
+        AGENTIC-PAYMENT.
+
+        Args:
+            observed_value: Current observed metric value.
+            limit_type: Type of limit being checked.
+            execution_limit: Maximum allowed value (default 1,000,000).
+            model_id: Model or algorithm identifier.
+            instrument_hash: SHA-256 hash of instrument/asset identifier.
+            venue: Execution venue (e.g. "NYSE", "NASDAQ", "OTC").
+            algo_id: Algorithm or strategy identifier.
+
+        Returns:
+            WitnessPayload for the FIN-EXEC.1 anchor.
+        """
+        fa = float(execution_limit)
+        fb = float(observed_value)
+        fc = float(self.EXECUTION_LIMIT_TYPE_CODES.get(limit_type, 0))
+
+        payload = self._mint_and_sign("FIN-EXEC.1", fa, fb, fc)
+
+        if self._config.clearing_level <= 1:
+            payload.ai_model_id = model_id or f"execution-gate-{limit_type}"
+            ctx: Dict[str, Any] = {
+                "provider": "execution-gate-witness",
+                "limit_type": limit_type,
+                "within_limit": observed_value <= execution_limit,
+            }
+            if instrument_hash:
+                ctx["instrument_hash"] = instrument_hash
+            if venue:
+                ctx["venue"] = venue
+            if algo_id:
+                ctx["algo_id"] = algo_id
+            payload.ai_context = ctx
+
         self._enqueue_sampled(payload)
         return payload
 

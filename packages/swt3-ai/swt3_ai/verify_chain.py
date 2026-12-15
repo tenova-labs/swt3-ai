@@ -25,7 +25,7 @@ from glob import glob
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-VERSION = "8.2.0"
+VERSION = "8.6.0"
 
 # ANSI
 _GREEN = "\033[32m"

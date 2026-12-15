@@ -126,7 +126,7 @@ spec:
               nvidia.com/gpu: "1"  # if GPU available
           volumeMounts:
             - name: models
-              mountPath: /home/user/.ollama
+              mountPath: /root/.ollama
 
       volumes:
         - name: models

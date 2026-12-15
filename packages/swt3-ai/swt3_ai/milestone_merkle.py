@@ -1,4 +1,4 @@
-"""SWT3 AI Witness SDK -- Hierarchical Milestone Merkle Trees (PPA #34).
+"""SWT3 AI Witness SDK -- Hierarchical Milestone Merkle Trees.
 
 Three-tier Merkle tree for phased physical processes.
 
@@ -12,7 +12,7 @@ cross-tier hash collisions at every level (Claim 1 c/e/f/g).
 The existing SWT3:LEAF:/SWT3:NODE: prefixes (flat daily rollup)
 are PROTOCOL-LOCKED and not modified here.
 
-Patent pending (PPA #34, 22 claims).
+Patent pending. See LICENSE for details.
 """
 
 from __future__ import annotations

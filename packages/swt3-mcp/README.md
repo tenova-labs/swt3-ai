@@ -10,6 +10,27 @@ SWT3 (Sovereign Witness Traceability) works by hashing your AI's inputs and outp
 
 ---
 
+## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
+
+### Why This Matters for MCP
+
+Financial services AI is in production without a compliance evidence chain. v8.6.0 activates the FIN namespace with two seed primitives as MCP tools.
+
+**Adverse action witnessing enters the MCP tool surface.** `witness_adverse_action` captures the moment an AI model's output is compared against the institution's threshold for a credit, insurance, suitability, lending, or underwriting decision. When an MCP agent assists with credit decisioning, the tool binds the decision score to its regulatory threshold in a single anchor. When the CFPB examiner asks "did your model's output meet the adverse action threshold?" the anchor has the answer.
+
+**Autonomous execution gates get pre-trade evidence.** `witness_execution_gate` captures the pre-execution limit check -- whether an autonomous agent's proposed trade, payment, or action was evaluated against defined risk limits before execution. For MCP servers that orchestrate payment agents or trading algorithms, each limit check becomes a witnessed event with regulatory classification.
+
+| Procedure | MCP tool | What it records |
+|-----------|----------|----------------|
+| FIN-ADV.1 | `witness_adverse_action` | Decision score, threshold, decision category |
+| FIN-EXEC.1 | `witness_execution_gate` | Observed value, execution limit, limit type |
+
+Both are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidelines, FSB Sound Practices, BSA-AML-AI, SEC-AI-DISC, and AGENTIC-PAYMENT.
+
+82 MCP tools. 302 procedures, 193 frameworks, 425 compliance guides, 11 SDK languages.
+
+---
+
 ## v8.5.0 -- Healthcare Accountability, Independent Evaluation + Incident Response
 
 ### Why This Matters for MCP
@@ -673,11 +694,26 @@ For MCP clients that connect over HTTP instead of stdio (Meta Muse, remote agent
 npx swt3-mcp-http
 ```
 
-This starts a stateless HTTP server on `localhost:8080` that accepts streamable HTTP MCP connections. Configure the port with `--port`:
+This starts a stateless HTTP server on `127.0.0.1:3100` that accepts streamable HTTP MCP connections.
+
+**Bearer token auth** (recommended when using a real API key):
 
 ```bash
-npx swt3-mcp-http --port 9090
+SWT3_MCP_TOKEN=mysecret SWT3_API_KEY=axm_live_... npx swt3-mcp-http
+# Clients must send: Authorization: Bearer mysecret
 ```
+
+**Browser CORS** is disabled by default. Opt in with an explicit origin:
+
+```bash
+SWT3_MCP_CORS_ORIGIN=http://localhost:5173 npx swt3-mcp-http
+```
+
+| Variable | Default | Description |
+|---|---|---|
+| `SWT3_MCP_PORT` | `3100` | Listen port |
+| `SWT3_MCP_TOKEN` | _(none)_ | Bearer token for HTTP auth |
+| `SWT3_MCP_CORS_ORIGIN` | _(none)_ | Allowed browser origin (CORS disabled when unset) |
 
 See the [Muse Connector Guide](https://sovereign.tenova.io/guides/muse-connector.html) for copy-paste setup instructions.
 

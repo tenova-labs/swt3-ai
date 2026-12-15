@@ -1,6 +1,6 @@
 // ── Milestone Merkle Test Suite ───────────────────────────────────
 //
-// ~50 tests covering PPA #34 Claims 1, 3-7, 9.
+// ~50 tests covering hierarchical milestone Merkle trees.
 // Uses Node.js built-in test runner (zero dependencies).
 
 import { describe, it } from "node:test";

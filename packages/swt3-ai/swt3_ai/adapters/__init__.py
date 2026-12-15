@@ -32,4 +32,6 @@ Adapters:
     azure_openai - Azure OpenAI Service (auto-detected by client type)
     openrouter  - OpenRouter proxy via OpenAI-compatible API (auto-detected by URL)
     grok        - xAI Grok via OpenAI-compatible API (auto-detected by URL)
+    fireworks   - Fireworks AI via OpenAI-compatible API (auto-detected by URL)
+    tgi         - HuggingFace TGI via OpenAI-compatible API (explicit wrap)
 """

@@ -17,19 +17,47 @@
  * Custom port:
  *   SWT3_MCP_PORT=3200 npx @tenova/swt3-mcp-http
  *
+ * Bearer token auth (recommended):
+ *   SWT3_MCP_TOKEN=mysecret npx @tenova/swt3-mcp-http
+ *   curl -H "Authorization: Bearer mysecret" http://127.0.0.1:3100/mcp
+ *
+ * Browser CORS (opt-in, off by default):
+ *   SWT3_MCP_CORS_ORIGIN=http://localhost:5173 npx @tenova/swt3-mcp-http
+ *
  * Copyright (c) 2026 Tenable Nova LLC. Apache 2.0. Patent pending.
  */
 
-import { createServer as createHttpServer } from "node:http";
+import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { loadConfig } from "../config.js";
 import { createServer } from "../server.js";
 
 const PORT = parseInt(process.env.SWT3_MCP_PORT || "3100", 10);
 const HOST = "127.0.0.1";
+const ALLOWED_ORIGIN = process.env.SWT3_MCP_CORS_ORIGIN || null;
+const AUTH_TOKEN = process.env.SWT3_MCP_TOKEN || null;
 
 const bundle = loadConfig();
 const mcpConfig = bundle.config;
+
+function setCorsHeaders(res: ServerResponse): void {
+  if (!ALLOWED_ORIGIN) return;
+  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  res.setHeader("Access-Control-Expose-Headers", "mcp-session-id");
+}
+
+function checkAuth(req: IncomingMessage, res: ServerResponse): boolean {
+  if (!AUTH_TOKEN) return true;
+  const header = req.headers.authorization;
+  if (header === `Bearer ${AUTH_TOKEN}`) return true;
+  res.writeHead(401, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({
+    jsonrpc: "2.0",
+    error: { code: -32000, message: "Unauthorized" },
+    id: null,
+  }));
+  return false;
+}
 
 if (mcpConfig.demo) {
   process.stderr.write(
@@ -39,30 +67,32 @@ if (mcpConfig.demo) {
 }
 
 const httpServer = createHttpServer(async (req, res) => {
-  // CORS preflight
+  // CORS preflight (only when an explicit origin is configured)
   if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
+    const headers: Record<string, string> = {
       "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, mcp-session-id",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, mcp-session-id",
       "Access-Control-Max-Age": "86400",
-    });
+    };
+    if (ALLOWED_ORIGIN) headers["Access-Control-Allow-Origin"] = ALLOWED_ORIGIN;
+    res.writeHead(204, headers);
     res.end();
     return;
   }
 
-  // Health check
+  // Health check (no auth required -- status only, no data)
   if (req.method === "GET" && req.url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ status: "ok", transport: "streamable-http", tools: 68 }));
+    res.end(JSON.stringify({ status: "ok", transport: "streamable-http", tools: 82 }));
     return;
   }
 
+  // Auth gate for all remaining endpoints
+  if (!checkAuth(req, res)) return;
+
   // MCP endpoint: POST /mcp
   if (req.method === "POST" && (req.url === "/mcp" || req.url === "/")) {
-    // Set CORS headers on all MCP responses
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Expose-Headers", "mcp-session-id");
+    setCorsHeaders(res);
 
     const server = createServer(mcpConfig, bundle);
 
@@ -117,9 +147,12 @@ const httpServer = createHttpServer(async (req, res) => {
 });
 
 httpServer.listen(PORT, HOST, () => {
+  const cors = ALLOWED_ORIGIN ? `origin=${ALLOWED_ORIGIN}` : "disabled";
+  const auth = AUTH_TOKEN ? "bearer token" : "none (set SWT3_MCP_TOKEN)";
   process.stderr.write(
     `swt3-mcp-http: listening on http://${HOST}:${PORT}/mcp\n` +
-    `swt3-mcp-http: health check at http://${HOST}:${PORT}/health\n`,
+    `swt3-mcp-http: health check at http://${HOST}:${PORT}/health\n` +
+    `swt3-mcp-http: cors=${cors}, auth=${auth}\n`,
   );
 });
 

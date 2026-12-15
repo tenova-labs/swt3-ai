@@ -241,6 +241,8 @@ AI_PROCEDURES = [
     "FIN-MRM.1",      # Model Inventory and Lineage
     "FIN-OUT.1",      # Outcomes Analysis (Back-testing)
     "FIN-VAL.1",      # Independent Model Validation
+    "FIN-ADV.1",      # Adverse Action and Suitability Witness
+    "FIN-EXEC.1",     # Autonomous Execution Gate
     # ── Vertical: Construction (CON) ──
     "CON-ENV.1",      # Environmental Monitoring
     "CON-FIN.1",      # Payment Attestation
@@ -249,6 +251,7 @@ AI_PROCEDURES = [
     "CON-STR.1",      # Structural Verification
     # ── Vertical: Healthcare / Clinical AI (HCF) ──
     "HCF-DX.1",       # Diagnostic Accountability
+    "HCF-PRIV.1",     # Patient Privacy
     "HCF-RX.1",       # Prescription Safety
     # ── v8.4: Confidential Compute, Routing, Payments ──
     "AI-TEE.1",        # Trusted Execution Environment Attestation

@@ -1035,6 +1035,102 @@
       "fingerprint_timestamp_ms": 1774800014000,
       "clearing_level": 1,
       "expected_fingerprint": "6fb7e2798054"
+    },
+    {
+      "id": 87,
+      "description": "FIN-ADV.1 Adverse Action - PASS (score 0.75 >= threshold 0.70, credit)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-ADV.1",
+      "factor_a": 0.70,
+      "factor_b": 0.75,
+      "factor_c": 0,
+      "fingerprint_timestamp_ms": 1774800015000,
+      "clearing_level": 1,
+      "expected_fingerprint": "7a63cc269282"
+    },
+    {
+      "id": 88,
+      "description": "FIN-ADV.1 Adverse Action - FAIL (score 0.65 < threshold 0.70, lending)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-ADV.1",
+      "factor_a": 0.70,
+      "factor_b": 0.65,
+      "factor_c": 3,
+      "fingerprint_timestamp_ms": 1774800016000,
+      "clearing_level": 1,
+      "expected_fingerprint": "e87abe25b295"
+    },
+    {
+      "id": 89,
+      "description": "FIN-ADV.1 Adverse Action - boundary PASS (score == threshold 0.70, insurance)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-ADV.1",
+      "factor_a": 0.70,
+      "factor_b": 0.70,
+      "factor_c": 1,
+      "fingerprint_timestamp_ms": 1774800017000,
+      "clearing_level": 1,
+      "expected_fingerprint": "81af1507281c"
+    },
+    {
+      "id": 90,
+      "description": "FIN-EXEC.1 Execution Gate - PASS volume (500000 <= 1000000)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-EXEC.1",
+      "factor_a": 1000000,
+      "factor_b": 500000,
+      "factor_c": 1,
+      "fingerprint_timestamp_ms": 1774800018000,
+      "clearing_level": 1,
+      "expected_fingerprint": "4d07c9c6f130"
+    },
+    {
+      "id": 91,
+      "description": "FIN-EXEC.1 Execution Gate - FAIL concentration (1500000 > 1000000)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-EXEC.1",
+      "factor_a": 1000000,
+      "factor_b": 1500000,
+      "factor_c": 2,
+      "fingerprint_timestamp_ms": 1774800019000,
+      "clearing_level": 1,
+      "expected_fingerprint": "05a319f971be"
+    },
+    {
+      "id": 92,
+      "description": "FIN-EXEC.1 Execution Gate - PASS velocity (100 <= 500)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-EXEC.1",
+      "factor_a": 500,
+      "factor_b": 100,
+      "factor_c": 3,
+      "fingerprint_timestamp_ms": 1774800020000,
+      "clearing_level": 1,
+      "expected_fingerprint": "49476d31250b"
+    },
+    {
+      "id": 93,
+      "description": "FIN-EXEC.1 Execution Gate - FAIL counterparty (25 > 10)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-EXEC.1",
+      "factor_a": 10,
+      "factor_b": 25,
+      "factor_c": 4,
+      "fingerprint_timestamp_ms": 1774800021000,
+      "clearing_level": 1,
+      "expected_fingerprint": "028222b68088"
+    },
+    {
+      "id": 94,
+      "description": "FIN-EXEC.1 Execution Gate - boundary PASS circuit_breaker (1000 == 1000)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "FIN-EXEC.1",
+      "factor_a": 1000,
+      "factor_b": 1000,
+      "factor_c": 5,
+      "fingerprint_timestamp_ms": 1774800022000,
+      "clearing_level": 1,
+      "expected_fingerprint": "96efb5349181"
     }
   ],
   "signing_vectors": [

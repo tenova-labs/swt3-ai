@@ -16,6 +16,100 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
+
+Financial services AI is in production without a compliance evidence chain. Banks are deploying credit decisioning models under SR 11-7. Insurance companies are running suitability algorithms under state-level NAIC model bulletins. Payment agents are executing autonomous transactions through x402 and Stripe. In every case, when the model output triggers an adverse action notice or breaches a risk limit, there is no cryptographic record of what the model's score was, what threshold it was measured against, or which limit type was checked. The regulator asks "was the applicant's score above your adverse action threshold?" and the team scrambles to reconstruct the answer from application logs.
+
+v8.6.0 activates the FIN namespace with two seed primitives that capture what no existing AI procedure can express: the adverse action threshold comparison and the autonomous execution limit gate.
+
+FIN-ADV.1 witnesses the adverse action decision point -- the moment an AI model's output is compared against the institution's threshold for a credit, insurance, suitability, lending, or underwriting decision. When the CFPB examiner or MAS inspector asks "did your model's output meet the adverse action threshold for this applicant?" the anchor has the answer, cryptographically bound to the timestamp.
+
+FIN-EXEC.1 witnesses the pre-execution limit check -- whether an autonomous agent's proposed trade, payment, or action was evaluated against defined risk limits before execution. When the SEC asks "was your trading algorithm's concentration checked before that block trade?" the anchor proves the check happened and what the outcome was.
+
+Both procedures are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidelines, FSB Sound Practices, BSA-AML-AI, SEC-AI-DISC, and AGENTIC-PAYMENT.
+
+### Why This Matters
+
+**For model risk management teams:** `witness_adverse_action()` is the first evidence primitive that binds an AI credit/lending/insurance decision to its regulatory threshold in a single anchor. SR 11-7 requires effective challenge of model outputs. CFPB enforcement actions cite inadequate adverse action notice documentation. The witness anchor captures the decision context as an independently verifiable record. When the OCC examiner reviews your model risk inventory and asks "show me evidence that Model X's adverse action threshold was enforced on this date," the anchor chain answers the question without requiring access to your production systems.
+
+**For algorithmic trading and payment platform teams:** `witness_execution_gate()` captures the pre-execution limit check as a verifiable record. The witness anchor records that the check happened, what the outcome was, and which regulatory dimension was evaluated. When a payment agent executes an autonomous transaction, the anchor records whether the risk gate was enforced -- before the transaction posted, not after.
+
+**For compliance officers mapping frameworks:** Both procedures arrive pre-crosswalked to 8 regulatory frameworks. SR 11-7 and SR 26-2 for banking. CFPB-2026-03 for fair lending. MAS AI Guidelines and FSB Sound Practices for APAC and global. BSA-AML-AI for anti-money laundering. SEC-AI-DISC for securities. AGENTIC-PAYMENT for the emerging agent payment rail ecosystem. The crosswalk means your existing framework assessment automatically picks up FIN coverage without manual mapping.
+
+### New Procedures
+
+| Procedure | What it records | Method |
+|-----------|----------------|--------|
+| FIN-ADV.1 | Adverse action / suitability decision | `witness_adverse_action()` |
+| FIN-EXEC.1 | Autonomous execution gate check | `witness_execution_gate()` |
+
+```python
+from swt3_ai import Witness
+
+witness = Witness(endpoint="...", api_key="...", tenant_id="PROD")
+
+# Adverse action: prove the model met the threshold
+witness.witness_adverse_action(
+    decision_score=0.75,
+    decision_category="credit",
+    adverse_action_threshold=0.70,
+    model_id="credit-score-v3.2",
+    applicant_hash="sha256:9f4a...",
+    regulation_ref="ECOA",
+    explanation_method="SHAP",
+)
+# -> FIN-ADV.1 anchor
+
+# Execution gate: prove the trade was within limits
+witness.witness_execution_gate(
+    observed_value=500000,
+    limit_type="volume",
+    execution_limit=1000000,
+    model_id="algo-trade-v2.1",
+    instrument_hash="sha256:3b7c...",
+    venue="NYSE",
+    algo_id="VWAP-LARGE-CAP",
+)
+# -> FIN-EXEC.1 anchor
+```
+
+### New Adapters
+
+| Provider | Function | Detection |
+|----------|----------|-----------|
+| Fireworks AI | `wrap_fireworks()` | Auto-detected (`fireworks.ai` in base_url) |
+| HuggingFace TGI | `wrap_tgi()` | Explicit (port 8080 too generic) |
+
+```python
+from openai import OpenAI
+from swt3_ai import Witness
+from swt3_ai.adapters.fireworks import wrap_fireworks
+from swt3_ai.adapters.tgi import wrap_tgi
+
+witness = Witness(endpoint="...", api_key="...", tenant_id="PROD")
+
+# Fireworks AI: auto-detected via witness.wrap()
+client = witness.wrap(OpenAI(
+    base_url="https://api.fireworks.ai/inference/v1",
+    api_key="fw_...",
+))
+
+# TGI: explicit wrap (self-hosted)
+tgi_client = wrap_tgi(
+    OpenAI(base_url="http://localhost:8080/v1", api_key="na"),
+    witness,
+)
+```
+
+### Also in This Release
+
+- FIN namespace activated with 2 seed primitives (FIN-ADV.1, FIN-EXEC.1)
+- 8 new FIN fingerprint test vectors with cross-language parity (94 total, 111 conformance vectors)
+- Fireworks AI adapter (auto-detected) and HuggingFace TGI adapter (explicit)
+- 302 procedures, 193 frameworks, 36 Python adapters, 11 SDK languages
+
+---
+
 ## v8.5.0 -- Healthcare Accountability, Independent Evaluation + Incident Response
 
 Five evidence gaps closed in one release, spanning clinical AI, safety evaluation, incident response, and orbital compute.

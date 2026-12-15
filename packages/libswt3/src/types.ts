@@ -212,7 +212,7 @@ export interface TrustAssertion {
   timestamp_ms: number;
 }
 
-// ── Hierarchical Milestone Merkle Trees (PPA #34) ──────────────────
+// ── Hierarchical Milestone Merkle Trees ──────────────────
 
 /** Domain-separated hash prefixes for the 3-tier milestone Merkle tree (Claim 1g). */
 export const MILESTONE_MERKLE_PREFIXES = {

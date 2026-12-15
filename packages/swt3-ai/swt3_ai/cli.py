@@ -47,7 +47,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-VERSION = "8.2.0"
+VERSION = "8.6.0"
 
 PROFILES = {
     "eu-ai-act-high-risk": "EU AI Act Article 6, Annex III (strict, signing required)",

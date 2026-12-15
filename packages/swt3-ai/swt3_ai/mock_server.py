@@ -25,7 +25,7 @@ import time
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Any, Dict, List, Optional
 
-VERSION = "8.2.0"
+VERSION = "8.6.0"
 MOCK_PREFIX = "SWT3-MOCK-"
 BANNER_INTERVAL = 100
 

@@ -39,6 +39,10 @@ import { wrapDeepSeek, isDeepSeekClient } from "./adapters/deepseek.js";
 import { wrapAzureOpenAI, isAzureOpenAIClient } from "./adapters/azure-openai.js";
 import { wrapOpenRouter, isOpenRouterURL } from "./adapters/openrouter.js";
 import { wrapGrok, isGrokURL } from "./adapters/grok.js";
+import { wrapFireworks, isFireworksURL } from "./adapters/fireworks.js";
+import { wrapTgi } from "./adapters/tgi.js";
+import { wrapLiteLLMProxy } from "./adapters/litellm-proxy.js";
+import { createLangChainHandler, SWT3CallbackHandler } from "./adapters/langchain.js";
 import { queryHardware as queryHw, topologyCode as topoCode, queryTPM as queryTpm, ZERO_PCR_HASH } from "./hardware.js";
 import type { TPMSnapshot } from "./hardware.js";
 import { queryEnvironment as queryEnv, NODE_TYPE_CODES } from "./environment.js";
@@ -884,8 +888,9 @@ export class Witness {
   /**
    * Wrap an AI client with transparent witnessing.
    *
-   * Supported: OpenAI, Ollama (auto-detected), Anthropic, Bedrock.
-   * For vLLM, use wrapVllm() from adapters/vllm.
+   * Supported: OpenAI, Ollama, DeepSeek, Groq, Together, Fireworks (auto-detected),
+   * Anthropic, Bedrock, Mistral, IBM watsonx (auto-detected).
+   * For vLLM, use wrapVllm(). For TGI, use wrapTgi(). For LiteLLM Proxy, use wrapLiteLLMProxy().
    *
    * Usage:
    *   const client = witness.wrap(new OpenAI()) as OpenAI;
@@ -952,6 +957,9 @@ export class Witness {
       if (isGrokURL(client)) {
         return wrapGrok(client, this);
       }
+      if (isFireworksURL(client)) {
+        return wrapFireworks(client, this);
+      }
       if (isGroqURL(client)) {
         return wrapGroq(client, this);
       }
@@ -982,8 +990,28 @@ export class Witness {
     }
 
     throw new TypeError(
-      `Unsupported client: ${name || "unknown"}. Supported: OpenAI, AzureOpenAI, Ollama, DeepSeek, Groq, Together, Anthropic, BedrockRuntimeClient, Mistral, ibm-watsonx-ai ModelInference, vLLM (via wrapVllm).`,
+      `Unsupported client: ${name || "unknown"}. Supported: OpenAI, AzureOpenAI, Ollama, DeepSeek, Groq, Together, Fireworks, Anthropic, BedrockRuntimeClient, Mistral, ibm-watsonx-ai ModelInference, vLLM (via wrapVllm), TGI (via wrapTgi).`,
     );
+  }
+
+  /** Wrap an OpenAI client pointed at a vLLM server. Explicit -- not auto-detected. */
+  wrapVllm(client: unknown): unknown {
+    return wrapVllm(client, this);
+  }
+
+  /** Wrap an OpenAI client pointed at a HuggingFace TGI server. Explicit -- not auto-detected. */
+  wrapTgi(client: unknown): unknown {
+    return wrapTgi(client, this);
+  }
+
+  /** Wrap an OpenAI client pointed at a LiteLLM Proxy. Explicit -- not auto-detected. */
+  wrapLiteLLMProxy(client: unknown): unknown {
+    return wrapLiteLLMProxy(client, this);
+  }
+
+  /** Create a LangChain.js callback handler for transparent witnessing. */
+  createLangChainHandler(): SWT3CallbackHandler {
+    return createLangChainHandler(this);
   }
 
   /** Whether strict (gatekeeper) mode is enabled. Used by adapters. */
@@ -8047,6 +8075,99 @@ export class Witness {
       payload.ai_context = ctx;
     }
     this._applyOperationalMetadata(payload, policyHash);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ── Adverse Action / Suitability Witness (FIN-ADV.1) ─────────────
+
+  /**
+   * Witness adverse action / suitability decision (FIN-ADV.1).
+   * Factors: fa=adverse_action_threshold, fb=decision_score, fc=decision_category code.
+   * Evaluation: PASS if decision_score >= adverse_action_threshold.
+   */
+  witnessAdverseAction(options: {
+    decisionScore: number;
+    decisionCategory: string;
+    adverseActionThreshold?: number;
+    modelId?: string;
+    applicantHash?: string;
+    regulationRef?: string;
+    explanationMethod?: string;
+  }): WitnessPayload {
+    const categoryCodes: Record<string, number> = {
+      credit: 0, insurance: 1, suitability: 2, lending: 3, underwriting: 4,
+    };
+    const threshold = options.adverseActionThreshold ?? 0.70;
+    const fa = threshold;
+    const fb = options.decisionScore;
+    const fc = categoryCodes[options.decisionCategory] ?? 0;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "FIN-ADV.1", fa, fb, fc, ts);
+    const payload: WitnessPayload = {
+      procedure_id: "FIN-ADV.1", factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: epoch, fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = options.modelId ?? `adverse-action-${options.decisionCategory}`;
+      const ctx: Record<string, unknown> = {
+        provider: "adverse-action-witness",
+        decision_category: options.decisionCategory,
+        threshold_met: options.decisionScore >= threshold,
+      };
+      if (options.applicantHash) ctx.applicant_hash = options.applicantHash;
+      if (options.regulationRef) ctx.regulation_ref = options.regulationRef;
+      if (options.explanationMethod) ctx.explanation_method = options.explanationMethod;
+      payload.ai_context = ctx;
+    }
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  // ── Autonomous Execution Gate (FIN-EXEC.1) ───────────────────────
+
+  /**
+   * Witness autonomous execution gate check (FIN-EXEC.1).
+   * Factors: fa=execution_limit, fb=observed_value, fc=limit_type code.
+   * Evaluation: PASS if observed_value <= execution_limit.
+   * Limit types: volume(1), concentration(2), velocity(3), counterparty(4), circuit_breaker(5).
+   */
+  witnessExecutionGate(options: {
+    observedValue: number;
+    limitType: string;
+    executionLimit?: number;
+    modelId?: string;
+    instrumentHash?: string;
+    venue?: string;
+    algoId?: string;
+  }): WitnessPayload {
+    const limitTypeCodes: Record<string, number> = {
+      volume: 1, concentration: 2, velocity: 3, counterparty: 4, circuit_breaker: 5,
+    };
+    const limit = options.executionLimit ?? 1000000.0;
+    const fa = limit;
+    const fb = options.observedValue;
+    const fc = limitTypeCodes[options.limitType] ?? 0;
+    const [ts, epoch] = timestampMs();
+    const fp = mintFingerprint(this.config.tenantId, "FIN-EXEC.1", fa, fb, fc, ts);
+    const payload: WitnessPayload = {
+      procedure_id: "FIN-EXEC.1", factor_a: fa, factor_b: fb, factor_c: fc,
+      clearing_level: this.config.clearingLevel,
+      anchor_fingerprint: fp, anchor_epoch: epoch, fingerprint_timestamp_ms: ts,
+    };
+    if (this.config.clearingLevel <= 1) {
+      payload.ai_model_id = options.modelId ?? `execution-gate-${options.limitType}`;
+      const ctx: Record<string, unknown> = {
+        provider: "execution-gate-witness",
+        limit_type: options.limitType,
+        within_limit: options.observedValue <= limit,
+      };
+      if (options.instrumentHash) ctx.instrument_hash = options.instrumentHash;
+      if (options.venue) ctx.venue = options.venue;
+      if (options.algoId) ctx.algo_id = options.algoId;
+      payload.ai_context = ctx;
+    }
     this._enqueueSampled(payload);
     return payload;
   }

@@ -1,6 +1,6 @@
 // ── Phase-Gate Test Suite ─────────────────────────────────────────
 //
-// ~30 tests covering PPA #34 Claims 2, 2a, 2b, 2c, 3, 8.
+// ~30 tests covering phase-gate milestone tree logic.
 // Uses Node.js built-in test runner (zero dependencies).
 
 import { describe, it } from "node:test";

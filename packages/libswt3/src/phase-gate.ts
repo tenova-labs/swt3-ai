@@ -4,7 +4,7 @@
 // the process can advance (Claim 2). Supports overrides, scope
 // amendments, and cross-phase consistency checks.
 //
-// Patent pending (PPA #34).
+// Patent pending. See LICENSE for details.
 
 import { sha256 } from "./fingerprint.js";
 import { computeMilestoneRoot, getTerminalVerdict } from "./milestone-merkle.js";

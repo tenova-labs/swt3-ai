@@ -26,7 +26,7 @@
       "authority": "Visa, Mastercard, Stripe",
       "document": "Visa TAP, Mastercard Agent Pay, Stripe MPP",
       "version": "2026",
-      "procedure_count": 11,
+      "procedure_count": 12,
       "requirement_count": 1,
       "jurisdictions": [
         "*"
@@ -166,7 +166,7 @@
       "document": "BSA/AML AI Guidance",
       "version": "2026",
       "url": "https://www.fincen.gov/",
-      "procedure_count": 14,
+      "procedure_count": 15,
       "requirement_count": 1,
       "jurisdictions": [
         "US"
@@ -314,7 +314,7 @@
       "document": "Circular 2026-03",
       "version": "2026",
       "url": "https://www.consumerfinance.gov/",
-      "procedure_count": 8,
+      "procedure_count": 9,
       "requirement_count": 1,
       "jurisdictions": [
         "US"
@@ -990,8 +990,8 @@
       "version": "2024",
       "url": "https://eur-lex.europa.eu/eli/dir/2024/2853/oj",
       "enforcement_date": "2026-12-09",
-      "procedure_count": 4,
-      "requirement_count": 4,
+      "procedure_count": 24,
+      "requirement_count": 20,
       "jurisdictions": [
         "EU"
       ],
@@ -1246,7 +1246,7 @@
       "document": "Sound Practices for Responsible Adoption of AI: Final Report",
       "version": "2026-10",
       "url": "https://www.fsb.org/2026/10/sound-practices-for-responsible-adoption-of-artificial-intelligence-ai-final-report/",
-      "procedure_count": 31,
+      "procedure_count": 32,
       "requirement_count": 12,
       "jurisdictions": [
         "*"
@@ -1812,7 +1812,7 @@
       "version": "2026-10",
       "url": "https://www.mas.gov.sg/news/media-releases/2026/mas-sets-out-supervisory-expectations-on-responsible-ai-adoption-by-financial-institutions",
       "enforcement_date": "2027-10-07",
-      "procedure_count": 17,
+      "procedure_count": 18,
       "requirement_count": 1,
       "jurisdictions": [
         "SG"
@@ -2471,7 +2471,7 @@
       "document": "SEC AI Disclosure Guidance",
       "version": "2026",
       "url": "https://www.sec.gov/",
-      "procedure_count": 10,
+      "procedure_count": 11,
       "requirement_count": 1,
       "jurisdictions": [
         "US"
@@ -2547,7 +2547,7 @@
       "document": "SR 11-7 / OCC 2011-12",
       "version": "2011",
       "url": "https://www.federalreserve.gov/supervisionreg/srletters/sr1107.htm",
-      "procedure_count": 20,
+      "procedure_count": 22,
       "requirement_count": 6,
       "jurisdictions": [
         "US"
@@ -2564,7 +2564,7 @@
       "version": "2026",
       "url": "https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm",
       "enforcement_date": "2026-04-17",
-      "procedure_count": 20,
+      "procedure_count": 22,
       "requirement_count": 5,
       "jurisdictions": [
         "US"
@@ -2841,6 +2841,72 @@
         "*"
       ],
       "binding": "advisory"
+    },
+    "IETF-WAG": {
+      "name": "IETF Workload Authorization Grant (WAG)",
+      "authority": "IETF (Individual Internet-Draft)",
+      "document": "draft-carleton-workload-authz-grant-02",
+      "version": "2026-11-02",
+      "url": "https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/",
+      "procedure_count": 17,
+      "requirement_count": 9,
+      "jurisdictions": [
+        "*"
+      ],
+      "binding": "voluntary"
+    },
+    "PH-EO131": {
+      "name": "Philippines EO 131 AI Governance Framework",
+      "authority": "Office of the President of the Philippines",
+      "document": "Executive Order No. 131",
+      "version": "2026-11-14",
+      "url": "https://techpilipinas.com/marcos-national-ai-governance-framework-national-ai-council/",
+      "procedure_count": 20,
+      "requirement_count": 6,
+      "jurisdictions": [
+        "PH"
+      ],
+      "binding": "voluntary"
+    },
+    "DOJ-ECCP": {
+      "name": "DOJ Evaluation of Corporate Compliance Programs (AI/SI Guidance)",
+      "jurisdiction": "US",
+      "category": "enforcement",
+      "effective": "2026-12-03",
+      "procedures": [
+        "AI-AUDIT.1",
+        "AI-LOG.1",
+        "AI-ACC.1",
+        "AI-TOOL.1",
+        "AI-HITL.1",
+        "AI-HITL.2",
+        "AI-GOV.1",
+        "AI-SAFE.1",
+        "AI-INCIDENT.1",
+        "AI-DRIFT.1",
+        "AI-ID.1",
+        "NHI-AGENT.1",
+        "AI-EXPL.1"
+      ]
+    },
+    "FERC-CLO": {
+      "name": "FERC/NERC Computational Load Standards (CLO-001/002/003)",
+      "jurisdiction": "US",
+      "category": "energy",
+      "effective": "2027-Q1-est",
+      "procedures": [
+        "ADR-GRID.1",
+        "ADR-CURT.1",
+        "ADR-EVENT.1",
+        "ADR-VOLT.1",
+        "ADR-BASE.1",
+        "AI-AUDIT.1",
+        "AI-LOG.1",
+        "AI-INCIDENT.1",
+        "AI-DRIFT.1",
+        "AI-SAFE.1",
+        "AI-GOV.1"
+      ]
     }
   },
   "procedures": {
@@ -2957,7 +3023,8 @@
         "CSA-AGENT-GOV": "AI Agent Governance Framework Gap Research Note",
         "MAS-AI-GUIDELINES": "Guidelines on Artificial Intelligence Risk Management + SAFR White Paper",
         "OWASP-LLM-2026": "Top 10 for Large Language Model Applications",
-        "NIST-AGENT-PROFILE": "NIST Agentic Profile"
+        "NIST-AGENT-PROFILE": "NIST Agentic Profile",
+        "IETF-WAG": "Authorization Decision"
       }
     },
     "AI-AUDIT.1": {
@@ -3056,7 +3123,10 @@
         "META-LLAMA": "Art.53(1) Audit Trail",
         "APPLE-ON-DEVICE": "Audit Trail",
         "TENCENT-HUNYUAN": "6-Month Log Retention",
-        "HUAWEI-PANGU": "Audit Trail"
+        "HUAWEI-PANGU": "Audit Trail",
+        "IETF-WAG": "jti (Non-repudiation)",
+        "PH-EO131": "Accountability and Integrity",
+        "EU-PLD": "Art.9/10 (evidence disclosure, burden of proof)"
       }
     },
     "AI-AUDIT.2": {
@@ -3134,7 +3204,9 @@
         "GOOGLE-GEMMA": "Gemma Baseline Evaluation",
         "META-LLAMA": "Llama Baseline Evaluation",
         "TENCENT-HUNYUAN": "Baseline Evaluation",
-        "HUAWEI-PANGU": "Baseline Evaluation"
+        "HUAWEI-PANGU": "Baseline Evaluation",
+        "PH-EO131": "Standards and Assurance",
+        "EU-PLD": "Art.11 (development risk, post-market monitoring baseline)"
       }
     },
     "AI-CAP.1": {
@@ -3191,7 +3263,8 @@
         "UN-AI-PANEL": "AI Advisory Body Thematic Brief",
         "WATSONX": "watsonx Orchestrate",
         "CN-TC260-3": "AI Safety Governance Framework v3.0 + GB/Z 185-2026",
-        "NIST-AGENT-PROFILE": "NIST Agentic Profile"
+        "NIST-AGENT-PROFILE": "NIST Agentic Profile",
+        "EU-PLD": "Art.7(2)(f) (supply chain traceability), Art.16 (platform/importer)"
       }
     },
     "AI-CHAIN.2": {
@@ -3273,7 +3346,8 @@
         "META-LLAMA": "Data Subject Consent",
         "APPLE-ON-DEVICE": "Three-Tier Consent Model",
         "TENCENT-HUNYUAN": "Data Subject Consent (PIPL)",
-        "HUAWEI-PANGU": "Data Subject Consent (PIPL)"
+        "HUAWEI-PANGU": "Data Subject Consent (PIPL)",
+        "PH-EO131": "Enabling Resources (RA 10173)"
       }
     },
     "AI-COST.1": {
@@ -3391,7 +3465,9 @@
         "META-LLAMA": "Art.53(1)(d) Training Data",
         "APPLE-ON-DEVICE": "On-Device Data Processing",
         "TENCENT-HUNYUAN": "Training Data Governance (Art.7)",
-        "HUAWEI-PANGU": "Training Data Governance"
+        "HUAWEI-PANGU": "Training Data Governance",
+        "PH-EO131": "Standards and Assurance",
+        "EU-PLD": "Art.10(2)(b) (compliance with safety requirements)"
       }
     },
     "AI-DATA.2": {
@@ -3481,7 +3557,8 @@
         "ISO-42001": "A.4.3",
         "EU-DFA": "Art. 26 (delegation boundary configuration)",
         "SINGAPORE-IMDA": "Agentic Framework",
-        "NIST-COSAiS-AGENT": "COSAiS Agent Overlay"
+        "NIST-COSAiS-AGENT": "COSAiS Agent Overlay",
+        "IETF-WAG": "Delegation Boundary"
       }
     },
     "AI-DEL.3": {
@@ -3518,7 +3595,8 @@
         "JTC-21": "AI Harmonized Standards Suite",
         "NIST-AI-300-1": "AI 300-1",
         "PE-AI-LAW": "Ley de IA",
-        "UK-AI-BILL": "AI Safety Bill"
+        "UK-AI-BILL": "AI Safety Bill",
+        "PH-EO131": "Enabling Resources (NPC Advisory 2024-04)"
       }
     },
     "AI-DRIFT.1": {
@@ -3588,7 +3666,8 @@
         "META-LLAMA": "Post-Release Monitoring",
         "APPLE-ON-DEVICE": "Model Update Monitoring",
         "TENCENT-HUNYUAN": "Post-Deployment Monitoring",
-        "HUAWEI-PANGU": "Post-Deployment Monitoring"
+        "HUAWEI-PANGU": "Post-Deployment Monitoring",
+        "PH-EO131": "Risk-Based Policy"
       }
     },
     "AI-DUALUSE.1": {
@@ -3793,7 +3872,9 @@
         "GOOGLE-GEMMA": "Art.53(1)(d) Explainability",
         "META-LLAMA": "Art.53(1)(d) Explainability",
         "APPLE-ON-DEVICE": "Explainability",
-        "TENCENT-HUNYUAN": "Explainability"
+        "TENCENT-HUNYUAN": "Explainability",
+        "PH-EO131": "Transparency and Explainability",
+        "EU-PLD": "Art.10(3) (overcoming complexity presumption)"
       }
     },
     "AI-EXPL.2": {
@@ -3900,7 +3981,9 @@
         "META-LLAMA": "Art.53(1)(d) Fairness",
         "APPLE-ON-DEVICE": "Fairness Assessment",
         "TENCENT-HUNYUAN": "Fairness Assessment",
-        "HUAWEI-PANGU": "Fairness Assessment"
+        "HUAWEI-PANGU": "Fairness Assessment",
+        "PH-EO131": "Fairness and Equity",
+        "EU-PLD": "Art.6(1) (defectiveness, non-discrimination)"
       }
     },
     "AI-FAIR.2": {
@@ -4056,7 +4139,8 @@
         "SA-SDAIA": "Responsible AI Policy",
         "SNOWFLAKE-CORTEX": "Cortex AI",
         "TREASURY-FS-AI-RMF": "FS AI RMF",
-        "US-EO-14434": "EO 14434 (91 FR 63129)"
+        "US-EO-14434": "EO 14434 (91 FR 63129)",
+        "IETF-WAG": "iss (Platform Registry)"
       }
     },
     "AI-GOV.4": {
@@ -4111,7 +4195,7 @@
       }
     },
     "AI-GRD.1": {
-      "title": "Guardrail Enforcement \u2014 Required Safety Filters Active",
+      "title": "Guardrail Enforcement — Required Safety Filters Active",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.9(2)(a)",
@@ -4164,11 +4248,13 @@
         "GOOGLE-GEMMA": "ShieldGemma Safety Classifier",
         "META-LLAMA": "Llama Guard v3",
         "TENCENT-HUNYUAN": "Safety Guardrails",
-        "HUAWEI-PANGU": "Safety Guardrails"
+        "HUAWEI-PANGU": "Safety Guardrails",
+        "PH-EO131": "Standards and Assurance",
+        "EU-PLD": "Art.6(1) (defectiveness, foreseeable use)"
       }
     },
     "AI-GRD.2": {
-      "title": "Content Safety Filter \u2014 Output Classification Passed",
+      "title": "Content Safety Filter — Output Classification Passed",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.15(3)",
@@ -4300,7 +4386,9 @@
         "ISO-42006": "ISO/IEC 42006:2025",
         "MAS-AI-GUIDELINES": "Guidelines on Artificial Intelligence Risk Management + SAFR White Paper",
         "OWASP-LLM-2026": "Top 10 for Large Language Model Applications",
-        "US-AI-PREEMPTION": "Ensuring a National Policy Framework for Artificial Intelligence"
+        "US-AI-PREEMPTION": "Ensuring a National Policy Framework for Artificial Intelligence",
+        "PH-EO131": "Human Centricity",
+        "EU-PLD": "Art.10(3) (overcoming complexity presumption)"
       }
     },
     "AI-HITL.2": {
@@ -4321,7 +4409,8 @@
         "NYC-KILL-SWITCH": "NYC AI Kill Switch Law",
         "SG-CONSENSUS-2026": "2026 Singapore Consensus",
         "WATSONX": "watsonx Orchestrate",
-        "US-AI-PREEMPTION": "Ensuring a National Policy Framework for Artificial Intelligence"
+        "US-AI-PREEMPTION": "Ensuring a National Policy Framework for Artificial Intelligence",
+        "PH-EO131": "Human Centricity"
       }
     },
     "AI-HITL.3": {
@@ -4423,7 +4512,9 @@
         "CN-TC260-3": "AI Safety Governance Framework v3.0 + GB/Z 185-2026",
         "CSA-AGENT-GOV": "AI Agent Governance Framework Gap Research Note",
         "US-EO-14434": "EO 14434 (91 FR 63129)",
-        "NIST-AGENT-PROFILE": "NIST Agentic Profile"
+        "NIST-AGENT-PROFILE": "NIST Agentic Profile",
+        "IETF-WAG": "sub (Agent Identity)",
+        "PH-EO131": "Accountability and Integrity"
       }
     },
     "AI-IMPACT.1": {
@@ -4501,11 +4592,13 @@
         "CSA-AGENT-GOV": "AI Agent Governance Framework Gap Research Note",
         "ISO-42006": "ISO/IEC 42006:2025",
         "MAS-AI-GUIDELINES": "Guidelines on Artificial Intelligence Risk Management + SAFR White Paper",
-        "US-AI-PREEMPTION": "Ensuring a National Policy Framework for Artificial Intelligence"
+        "US-AI-PREEMPTION": "Ensuring a National Policy Framework for Artificial Intelligence",
+        "PH-EO131": "Security and Safety",
+        "EU-PLD": "Art.7(2)(d) (recall, withdrawal, incident documentation)"
       }
     },
     "AI-INF.1": {
-      "title": "Inference Provenance \u2014 Prompt/Response Hash Capture",
+      "title": "Inference Provenance — Prompt/Response Hash Capture",
       "namespace": "AI",
       "frameworks": {
         "CO-SB-26-189": "6-1-1706",
@@ -4565,11 +4658,13 @@
         "WATSONX": "watsonx Orchestrate",
         "CN-TC260-3": "AI Safety Governance Framework v3.0 + GB/Z 185-2026",
         "US-AI-PREEMPTION": "Ensuring a National Policy Framework for Artificial Intelligence",
-        "APPLE-ON-DEVICE": "On-Device Inference Attestation"
+        "APPLE-ON-DEVICE": "On-Device Inference Attestation",
+        "PH-EO131": "Risk-Based Policy",
+        "EU-PLD": "Art.4(1) (product definition, inference provenance)"
       }
     },
     "AI-INF.2": {
-      "title": "Inference Latency \u2014 Response Time Within Threshold",
+      "title": "Inference Latency — Response Time Within Threshold",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.12(2)",
@@ -4641,7 +4736,9 @@
         "NIST-SP800-239": "SP 800-239",
         "NSPM-11": "NSPM-11",
         "OMB-AI-GOV": "M-24-10, M-24-18",
-        "VA-IVO": "IVO Framework"
+        "VA-IVO": "IVO Framework",
+        "IETF-WAG": "Agent Lifecycle",
+        "EU-PLD": "Art.6(1)(c) (failure to update)"
       }
     },
     "AI-LIC.1": {
@@ -4693,7 +4790,8 @@
         "SNOWFLAKE-CORTEX": "Cortex AI",
         "UAE-AI-GOV": "National AI Strategy + AI Ethics",
         "US-EO-14434": "EO 14434 (91 FR 63129)",
-        "NIST-AGENT-PROFILE": "NIST Agentic Profile"
+        "NIST-AGENT-PROFILE": "NIST Agentic Profile",
+        "EU-PLD": "Art.9/10 (evidence retention), Art.14(2) (limitation period)"
       }
     },
     "AI-MARK.1": {
@@ -4722,11 +4820,12 @@
         "GOOGLE-GEMMA": "Art.50 SynthID Watermarking",
         "META-LLAMA": "Art.50 Content Marking",
         "TENCENT-HUNYUAN": "Content Labeling (Art.12/Art.50)",
-        "HUAWEI-PANGU": "Content Labeling"
+        "HUAWEI-PANGU": "Content Labeling",
+        "PH-EO131": "Risk-Based Policy"
       }
     },
     "AI-MDL.1": {
-      "title": "Model Weight Integrity \u2014 Deployed Hash Matches Approved",
+      "title": "Model Weight Integrity — Deployed Hash Matches Approved",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.9(4)(a)",
@@ -4773,7 +4872,7 @@
       }
     },
     "AI-MDL.2": {
-      "title": "Model Version Tracking \u2014 Version Identifier Recorded",
+      "title": "Model Version Tracking — Version Identifier Recorded",
       "namespace": "AI",
       "frameworks": {
         "EU-AI-ACT": "Art.12(2)(b)",
@@ -4861,7 +4960,8 @@
         "META-LLAMA": "Art.53(1)(a) Weight Provenance",
         "APPLE-ON-DEVICE": "Signed System Volume Weights",
         "TENCENT-HUNYUAN": "Weight Provenance",
-        "HUAWEI-PANGU": "Weight Provenance"
+        "HUAWEI-PANGU": "Weight Provenance",
+        "EU-PLD": "Art.7(2)(e) (post-deployment weight integrity)"
       }
     },
     "AI-MDL.6": {
@@ -5030,7 +5130,8 @@
         "UAE-AI-GOV": "National AI Strategy + AI Ethics",
         "VA-IVO": "IVO Framework",
         "MAS-AI-GUIDELINES": "Guidelines on Artificial Intelligence Risk Management + SAFR White Paper",
-        "OWASP-LLM-2026": "Top 10 for Large Language Model Applications"
+        "OWASP-LLM-2026": "Top 10 for Large Language Model Applications",
+        "EU-PLD": "Art.10(2)(b) (compliance with safety requirements)"
       }
     },
     "AI-PMM.1": {
@@ -5136,7 +5237,8 @@
         "IN-DPDPA": "DPDPA 2023",
         "JTC-21": "AI Harmonized Standards Suite",
         "NIST-IR-8596": "IR 8596",
-        "NYC-KILL-SWITCH": "NYC AI Kill Switch Law"
+        "NYC-KILL-SWITCH": "NYC AI Kill Switch Law",
+        "EU-PLD": "Art.7(2)(d) (recall, withdrawal, incident documentation)"
       }
     },
     "AI-RISK.1": {
@@ -5173,7 +5275,8 @@
         "MAS-AI-GUIDELINES": "Guidelines on Artificial Intelligence Risk Management + SAFR White Paper",
         "META-LLAMA": "Art.9 Risk Assessment",
         "TENCENT-HUNYUAN": "Security Assessment (Art.17)",
-        "HUAWEI-PANGU": "Security Assessment"
+        "HUAWEI-PANGU": "Security Assessment",
+        "PH-EO131": "Risk-Based Policy"
       }
     },
     "AI-ROBUST.1": {
@@ -5206,7 +5309,8 @@
         "SG-CONSENSUS-2026": "2026 Singapore Consensus",
         "TREASURY-AI-RMF": "Treasury AI RMF + SR 11-7",
         "VA-IVO": "IVO Framework",
-        "OWASP-LLM-2026": "Top 10 for Large Language Model Applications"
+        "OWASP-LLM-2026": "Top 10 for Large Language Model Applications",
+        "EU-PLD": "Art.10(2)(b) (compliance with safety requirements)"
       }
     },
     "AI-SAFE.1": {
@@ -5270,7 +5374,9 @@
         "OWASP-LLM-2026": "Top 10 for Large Language Model Applications",
         "GOOGLE-GEMMA": "Art.53a Safety Assessment",
         "META-LLAMA": "Art.53a Safety Assessment",
-        "APPLE-ON-DEVICE": "Safety Assessment"
+        "APPLE-ON-DEVICE": "Safety Assessment",
+        "PH-EO131": "Security and Safety",
+        "EU-PLD": "Art.6(1) (defectiveness, safety expectations)"
       }
     },
     "AI-SAFE.2": {
@@ -5336,7 +5442,8 @@
         "META-LLAMA": "Art.53(1)(b) AI-SBOM",
         "APPLE-ON-DEVICE": "AI-SBOM",
         "TENCENT-HUNYUAN": "AI-SBOM",
-        "HUAWEI-PANGU": "AI-SBOM"
+        "HUAWEI-PANGU": "AI-SBOM",
+        "EU-PLD": "Art.7(2)(f) (component liability)"
       }
     },
     "AI-SEC.1": {
@@ -5478,7 +5585,9 @@
         "TREASURY-FS-AI-RMF": "FS AI RMF",
         "OWASP-LLM-2026": "Top 10 for Large Language Model Applications",
         "TENCENT-HUNYUAN": "Supply Chain Documentation",
-        "HUAWEI-PANGU": "Supply Chain (Entity List)"
+        "HUAWEI-PANGU": "Supply Chain (Entity List)",
+        "PH-EO131": "Enabling Resources",
+        "EU-PLD": "Art.7(2)(f) (component supplier liability), Art.16 (platform/importer)"
       }
     },
     "AI-TOOL.1": {
@@ -5521,7 +5630,8 @@
         "CSA-AGENT-GOV": "AI Agent Governance Framework Gap Research Note",
         "MAS-AI-GUIDELINES": "Guidelines on Artificial Intelligence Risk Management + SAFR White Paper",
         "OWASP-LLM-2026": "Top 10 for Large Language Model Applications",
-        "NIST-AGENT-PROFILE": "NIST Agentic Profile"
+        "NIST-AGENT-PROFILE": "NIST Agentic Profile",
+        "IETF-WAG": "aud (Resource Access)"
       }
     },
     "AI-TOOL.2": {
@@ -5626,7 +5736,9 @@
         "META-LLAMA": "Art.53(1)(d) Transparency",
         "APPLE-ON-DEVICE": "Architecture Transparency",
         "TENCENT-HUNYUAN": "Transparency (Art.53(1)(d))",
-        "HUAWEI-PANGU": "Transparency"
+        "HUAWEI-PANGU": "Transparency",
+        "PH-EO131": "Transparency and Explainability",
+        "EU-PLD": "Art.10(3) (overcoming complexity presumption)"
       }
     },
     "AI-TRUST.1": {
@@ -5648,7 +5760,8 @@
         "NIST-SP800-239": "SP 800-239",
         "IN-TRAI-AI": "Draft AI Safety Guidelines",
         "CSA-AGENT-GOV": "AI Agent Governance Framework Gap Research Note",
-        "APPLE-ON-DEVICE": "PCC Pre-Request Verification"
+        "APPLE-ON-DEVICE": "PCC Pre-Request Verification",
+        "IETF-WAG": "Platform Trust"
       }
     },
     "AI-TRUST.2": {
@@ -5768,7 +5881,8 @@
         "OMB-AI-GOV": "M-24-10, M-24-18",
         "OPENAI-AGENTIC": "Agent Governance Framework",
         "OPENAI-PF": "Preparedness Framework",
-        "IN-TRAI-AI": "Draft AI Safety Guidelines"
+        "IN-TRAI-AI": "Draft AI Safety Guidelines",
+        "PH-EO131": "Standards and Assurance"
       }
     },
     "AI-MDL.8": {
@@ -5940,7 +6054,8 @@
         "EU-AI-ACT": "Art.15(3)",
         "FIVE-EYES-AGENTIC": "FE-3",
         "ISO-42001": "A.8.1",
-        "CN-TC260-3": "AI Safety Governance Framework v3.0 + GB/Z 185-2026"
+        "CN-TC260-3": "AI Safety Governance Framework v3.0 + GB/Z 185-2026",
+        "IETF-WAG": "OAuth Token Binding"
       }
     },
     "AI-MOB.1": {
@@ -6185,6 +6300,28 @@
         "DSCSA": "Drug Supply Chain Security",
         "EU-FMD": "Falsified Medicines Directive"
       }
+    },
+    "FIN-ADV.1": {
+      "title": "Adverse Action and Suitability Witness",
+      "namespace": "FIN",
+      "frameworks": {
+        "SR-11-7": "IV.B",
+        "SR-26-2": "Sec.IV",
+        "CFPB-2026-03": "Fair Lending",
+        "MAS-AI-GUIDELINES": "FEAT Fairness",
+        "FSB-AI-SOUND-PRACTICES": "SP3"
+      }
+    },
+    "FIN-EXEC.1": {
+      "title": "Autonomous Execution Gate",
+      "namespace": "FIN",
+      "frameworks": {
+        "SR-11-7": "V.A",
+        "SR-26-2": "Sec.V",
+        "BSA-AML-AI": "31USC5318",
+        "SEC-AI-DISC": "Reg S-K Item 106",
+        "AGENTIC-PAYMENT": "x402"
+      }
     }
   },
   "by_framework": {
@@ -6251,7 +6388,8 @@
         "AI-HITL.2",
         "AI-ID.1",
         "AI-MDL.2",
-        "AI-TOOL.1"
+        "AI-TOOL.1",
+        "FIN-EXEC.1"
       ]
     },
     "AICPA-AI-AUDIT": {
@@ -6511,7 +6649,8 @@
         "AI-PERF.1",
         "AI-ROBUST.1",
         "AI-SUPPLY.1",
-        "AI-TRANS.1"
+        "AI-TRANS.1",
+        "FIN-EXEC.1"
       ]
     },
     "CA-AB-1979": {
@@ -6709,7 +6848,8 @@
         "AI-INCIDENT.1",
         "AI-INF.1",
         "AI-MDL.1",
-        "AI-TRANS.1"
+        "AI-TRANS.1",
+        "FIN-ADV.1"
       ]
     },
     "CFTC-KYA": {
@@ -7756,6 +7896,21 @@
       ]
     },
     "EU-PLD": {
+      "Art.4(1) (product definition, inference provenance)": [
+        "AI-INF.1"
+      ],
+      "Art.6(1) (defectiveness, safety expectations)": [
+        "AI-SAFE.1"
+      ],
+      "Art.6(1) (defectiveness, foreseeable use)": [
+        "AI-GRD.1"
+      ],
+      "Art.6(1) (defectiveness, non-discrimination)": [
+        "AI-FAIR.1"
+      ],
+      "Art.6(1)(c) (failure to update)": [
+        "AI-LCM.1"
+      ],
       "Art.7 (defectiveness), Art.10 (disclosure)": [
         "AI-DEL.1"
       ],
@@ -7765,8 +7920,47 @@
       "Art.7(2)(e) (post-deployment changes)": [
         "AI-MDL.2"
       ],
+      "Art.7(2)(e) (post-deployment weight integrity)": [
+        "AI-MDL.5"
+      ],
+      "Art.7(2)(f) (component liability)": [
+        "AI-SBOM.1"
+      ],
+      "Art.7(2)(f) (supply chain traceability)": [
+        "AI-CHAIN.1"
+      ],
+      "Art.7(2)(f) (component supplier liability)": [
+        "AI-SUPPLY.1"
+      ],
       "Art.7 (defectiveness determination)": [
         "AI-PROV.1"
+      ],
+      "Art.9/10 (evidence disclosure, burden of proof)": [
+        "AI-AUDIT.1"
+      ],
+      "Art.9/10 (evidence retention), Art.14(2) (limitation period)": [
+        "AI-LOG.1"
+      ],
+      "Art.10(2)(b) (compliance with safety requirements)": [
+        "AI-DATA.1",
+        "AI-PERF.1",
+        "AI-ROBUST.1"
+      ],
+      "Art.11 (development risk, post-market monitoring baseline)": [
+        "AI-BASE.1"
+      ],
+      "Art.7(2)(d) (recall, withdrawal, incident documentation)": [
+        "AI-REV.1",
+        "AI-INCIDENT.1"
+      ],
+      "Art.10(3) (overcoming complexity presumption)": [
+        "AI-EXPL.1",
+        "AI-TRANS.1",
+        "AI-HITL.1"
+      ],
+      "Art.16 (online platform, importer liability)": [
+        "AI-CHAIN.1",
+        "AI-SUPPLY.1"
       ]
     },
     "EU-RED-III": {
@@ -8546,7 +8740,8 @@
         "AI-RISK.1",
         "AI-SAFE.1",
         "AI-AUDIT.1",
-        "AI-FAIR.1"
+        "AI-FAIR.1",
+        "FIN-ADV.1"
       ],
       "SP4": [
         "AI-DRIFT.1",
@@ -9488,7 +9683,8 @@
         "AI-MDL.2",
         "AI-PERF.1",
         "AI-RISK.1",
-        "AI-TOOL.1"
+        "AI-TOOL.1",
+        "FIN-ADV.1"
       ]
     },
     "MD-HB-895": {
@@ -11263,7 +11459,8 @@
         "AI-IMPACT.1",
         "AI-MDL.5",
         "AI-PERF.1",
-        "AI-TRANS.1"
+        "AI-TRANS.1",
+        "FIN-EXEC.1"
       ]
     },
     "SEC-CLIMATE": {
@@ -11383,10 +11580,12 @@
       "IV.B": [
         "AI-EXPL.1",
         "AI-EXPL.2",
-        "AI-HITL.1"
+        "AI-HITL.1",
+        "FIN-ADV.1"
       ],
       "V.A": [
-        "AI-GOV.5"
+        "AI-GOV.5",
+        "FIN-EXEC.1"
       ]
     },
     "SR-26-2": {
@@ -11399,10 +11598,14 @@
         "AI-MDL.4",
         "AI-MDL.5"
       ],
+      "Sec.IV (Use and Outcomes)": [
+        "FIN-ADV.1"
+      ],
       "Sec.V (Validation)": [
         "AI-RISK.1",
         "AI-PERF.1",
-        "AI-ROBUST.1"
+        "AI-ROBUST.1",
+        "FIN-EXEC.1"
       ],
       "Sec.VI (Ongoing Monitoring)": [
         "AI-DRIFT.1",
@@ -11883,6 +12086,98 @@
     "EU-FMD": {
       "Falsified Medicines Directive": [
         "HCF-RX.1"
+      ]
+    },
+    "IETF-WAG": {
+      "Agent Delegation": [
+        "NHI-AGENT.1"
+      ],
+      "Agent Lifecycle": [
+        "AI-LCM.1"
+      ],
+      "Authorization Decision": [
+        "AI-ACC.1"
+      ],
+      "Credential Revocation": [
+        "NHI-REVOKE.1"
+      ],
+      "Delegation Boundary": [
+        "AI-DEL.2"
+      ],
+      "OAuth Token Binding": [
+        "AI-MCP.5"
+      ],
+      "Platform Trust": [
+        "AI-TRUST.1"
+      ],
+      "Privilege Change": [
+        "NHI-PRIV.1"
+      ],
+      "Server Authentication": [
+        "AI-MCP.3"
+      ],
+      "aud (Resource Access)": [
+        "AI-TOOL.1"
+      ],
+      "exp (Credential Rotation)": [
+        "NHI-ROTATE.1"
+      ],
+      "iat (Credential Lifecycle)": [
+        "NHI-CYCLE.1"
+      ],
+      "iss (Platform Registry)": [
+        "AI-GOV.3"
+      ],
+      "jti (Non-repudiation)": [
+        "AI-AUDIT.1"
+      ],
+      "scope (Scope Attestation)": [
+        "NHI-SCOPE.1"
+      ],
+      "sub (Agent Identity)": [
+        "AI-ID.1"
+      ]
+    },
+    "PH-EO131": {
+      "Accountability and Integrity": [
+        "AI-AUDIT.1",
+        "AI-ID.1"
+      ],
+      "Enabling Resources": [
+        "AI-SUPPLY.1"
+      ],
+      "Enabling Resources (NPC Advisory 2024-04)": [
+        "AI-DPIA.1"
+      ],
+      "Enabling Resources (RA 10173)": [
+        "AI-CONSENT.1"
+      ],
+      "Fairness and Equity": [
+        "AI-FAIR.1"
+      ],
+      "Human Centricity": [
+        "AI-HITL.1",
+        "AI-HITL.2"
+      ],
+      "Risk-Based Policy": [
+        "AI-DRIFT.1",
+        "AI-INF.1",
+        "AI-MARK.1",
+        "AI-RISK.1"
+      ],
+      "Security and Safety": [
+        "AI-INCIDENT.1",
+        "AI-SAFE.1"
+      ],
+      "Standards and Assurance": [
+        "AI-ASSESS.1",
+        "AI-BASE.1",
+        "AI-DATA.1",
+        "AI-GRD.1"
+      ],
+      "Transparency and Explainability": [
+        "AI-EXPL.1",
+        "AI-TRANS.1"
       ]
     }
   },

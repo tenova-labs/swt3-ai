@@ -9,11 +9,118 @@ Witness your AI. Prove it followed the rules. Cryptographic accountability for e
 
 **SWT3™ AI Witness SDK for TypeScript**: tamper-proof evidence that your AI is doing what you say it does. Every inference hashed. Every tool call recorded. Every resource access checked against scope. No prompts or responses ever leave your infrastructure.
 
-Works with OpenAI, Anthropic, AWS Bedrock, Vercel AI SDK, xAI (Grok), and any OpenAI-compatible endpoint (vLLM, Ollama, Azure, Llama.cpp).
+Works with OpenAI, Anthropic, AWS Bedrock, Vercel AI SDK, xAI (Grok), Fireworks AI, HuggingFace TGI, LangChain.js, LiteLLM Proxy, and any OpenAI-compatible endpoint (vLLM, Ollama, Azure, Llama.cpp).
 
 EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk enforcement follows **December 2, 2027**. This SDK gives you the evidence chain for both.
 
 > **Protocol Spec:** [swt3.ai/spec](https://swt3.ai/spec) | **Registry:** [swt3.ai/registry](https://swt3.ai/registry) | **Verify:** [swt3.ai/verify](https://swt3.ai/verify)
+
+---
+
+## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
+
+Financial services AI is in production without a compliance evidence chain. Banks are deploying credit decisioning models under SR 11-7. Insurance companies are running suitability algorithms under state-level NAIC model bulletins. Payment agents are executing autonomous transactions through x402 and Stripe. In every case, when the model output triggers an adverse action notice or breaches a risk limit, there is no cryptographic record of what the model's score was, what threshold it was measured against, or which limit type was checked. The regulator asks "was the applicant's score above your adverse action threshold?" and the team scrambles to reconstruct the answer from application logs.
+
+v8.6.0 activates the FIN namespace with two seed primitives that capture what no existing AI procedure can express: the adverse action threshold comparison and the autonomous execution limit gate.
+
+FIN-ADV.1 witnesses the adverse action decision point -- the moment an AI model's output is compared against the institution's threshold for a credit, insurance, suitability, lending, or underwriting decision. When the CFPB examiner or MAS inspector asks "did your model's output meet the adverse action threshold for this applicant?" the anchor has the answer, cryptographically bound to the timestamp.
+
+FIN-EXEC.1 witnesses the pre-execution limit check -- whether an autonomous agent's proposed trade, payment, or action was evaluated against defined risk limits before execution. When the SEC asks "was your trading algorithm's concentration checked before that block trade?" the anchor proves the check happened and what the outcome was.
+
+Both procedures are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidelines, FSB Sound Practices, BSA-AML-AI, SEC-AI-DISC, and AGENTIC-PAYMENT.
+
+### Why This Matters
+
+**For model risk management teams:** `witnessAdverseAction()` is the first evidence primitive that binds an AI credit/lending/insurance decision to its regulatory threshold in a single anchor. SR 11-7 requires effective challenge of model outputs. CFPB enforcement actions cite inadequate adverse action notice documentation. The witness anchor captures the decision context as an independently verifiable record. When the OCC examiner reviews your model risk inventory and asks "show me evidence that Model X's adverse action threshold was enforced on this date," the anchor chain answers the question without requiring access to your production systems.
+
+**For algorithmic trading and payment platform teams:** `witnessExecutionGate()` captures the pre-execution limit check as a verifiable record. The witness anchor records that the check happened, what the outcome was, and which regulatory dimension was evaluated. When a payment agent executes an autonomous transaction, the anchor records whether the risk gate was enforced -- before the transaction posted, not after.
+
+**For compliance officers mapping frameworks:** Both procedures arrive pre-crosswalked to 8 regulatory frameworks. SR 11-7 and SR 26-2 for banking. CFPB-2026-03 for fair lending. MAS AI Guidelines and FSB Sound Practices for APAC and global. BSA-AML-AI for anti-money laundering. SEC-AI-DISC for securities. AGENTIC-PAYMENT for the emerging agent payment rail ecosystem. The crosswalk means your existing framework assessment automatically picks up FIN coverage without manual mapping.
+
+**For TypeScript teams:** This release adds four new adapters, closing the parity gap with Python. LangChain.js callback handler (`createLangChainHandler()`) witnesses every LLM call in your LangChain.js pipeline -- same duck-typed approach as the Python adapter, no `@langchain/core` dependency required. LiteLLM Proxy adapter (`wrapLiteLLMProxy()`) tags records from your LiteLLM gateway. Fireworks AI and HuggingFace TGI round out the inference provider coverage. TypeScript now has 33 adapters.
+
+### New Procedures
+
+| Procedure | What it records | Method |
+|-----------|----------------|--------|
+| FIN-ADV.1 | Adverse action / suitability decision | `witnessAdverseAction()` |
+| FIN-EXEC.1 | Autonomous execution gate check | `witnessExecutionGate()` |
+
+```typescript
+import { Witness } from "@tenova/swt3-ai";
+
+const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+
+// Adverse action: prove the model met the threshold
+witness.witnessAdverseAction({
+  decisionScore: 0.75,
+  decisionCategory: "credit",
+  adverseActionThreshold: 0.70,
+  modelId: "credit-score-v3.2",
+  applicantHash: "sha256:9f4a...",
+  regulationRef: "ECOA",
+  explanationMethod: "SHAP",
+});
+// -> FIN-ADV.1 anchor
+
+// Execution gate: prove the trade was within limits
+witness.witnessExecutionGate({
+  observedValue: 500000,
+  limitType: "volume",
+  executionLimit: 1000000,
+  modelId: "algo-trade-v2.1",
+  instrumentHash: "sha256:3b7c...",
+  venue: "NYSE",
+  algoId: "VWAP-LARGE-CAP",
+});
+// -> FIN-EXEC.1 anchor
+```
+
+### New Adapters
+
+| Provider | Function | Detection |
+|----------|----------|-----------|
+| Fireworks AI | `witness.wrap(client)` | Auto-detected (`fireworks.ai` in baseURL) |
+| HuggingFace TGI | `witness.wrapTgi(client)` | Explicit (port 8080 too generic) |
+| LangChain.js | `witness.createLangChainHandler()` | Callback handler (parity port from Python) |
+| LiteLLM Proxy | `witness.wrapLiteLLMProxy(client)` | Explicit (port 4000 too generic) |
+
+```typescript
+import OpenAI from "openai";
+import { Witness } from "@tenova/swt3-ai";
+
+const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+
+// Fireworks AI: auto-detected via witness.wrap()
+const fw = witness.wrap(new OpenAI({
+  baseURL: "https://api.fireworks.ai/inference/v1",
+  apiKey: "fw_...",
+})) as OpenAI;
+
+// TGI: explicit wrap (self-hosted)
+const tgi = witness.wrapTgi(new OpenAI({
+  baseURL: "http://localhost:8080/v1",
+  apiKey: "na",
+})) as OpenAI;
+
+// LangChain.js: callback handler
+const handler = witness.createLangChainHandler();
+// Pass to any LangChain.js Runnable: { callbacks: [handler] }
+
+// LiteLLM Proxy: explicit wrap
+const litellm = witness.wrapLiteLLMProxy(new OpenAI({
+  baseURL: "http://localhost:4000/v1",
+  apiKey: "sk-...",
+})) as OpenAI;
+```
+
+### Also in This Release
+
+- FIN namespace activated with 2 seed primitives (FIN-ADV.1, FIN-EXEC.1)
+- 8 new FIN fingerprint test vectors with cross-language parity (94 total, 111 conformance vectors)
+- 4 new TypeScript adapters: Fireworks AI, HuggingFace TGI, LangChain.js, LiteLLM Proxy
+- Convenience methods on Witness class: `wrapVllm()`, `wrapTgi()`, `wrapLiteLLMProxy()`, `createLangChainHandler()`
+- 302 procedures, 193 frameworks, 33 TypeScript adapters, 11 SDK languages
 
 ---
 

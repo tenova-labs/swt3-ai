@@ -68,7 +68,7 @@ trust_mesh:
     def test_correct_total_check_count(self, tmp_path: Path) -> None:
         path = _write_yaml(tmp_path, "api_key: axm_test\ntenant_id: TEST\n")
         checks = run_doctor_checks(path)
-        assert len(checks) == 9
+        assert len(checks) == 11
 
     def test_ci_mode_plain_text_no_ansi(self, tmp_path: Path, capsys) -> None:
         from swt3_ai.doctor import print_doctor_results

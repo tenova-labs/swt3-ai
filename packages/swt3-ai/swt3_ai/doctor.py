@@ -11,7 +11,7 @@ from typing import List, Optional
 
 from .schema import validate_schema
 
-VERSION = "8.2.0"
+VERSION = "8.6.0"
 
 
 @dataclass
@@ -289,7 +289,7 @@ def print_doctor_results(checks: List[DoctorCheck], use_json: bool = False, ci_m
 
     print(f"\n  {p} passed, {w} warnings, {fl} failures\n")
 
-    print("  \033[33mNew in v0.7.9:\033[0m 4 new adapters (Groq, Together AI, DeepSeek, Azure OpenAI), 6 witnessing guides, 47 total adapters.")
+    print("  \033[33mNew in v8.6.0:\033[0m FIN vertical (adverse action + execution gate), 4 new adapters (Fireworks AI, TGI, LangChain.js, LiteLLM Proxy). 36 Python adapters, 302 procedures.")
     print("  Configure: \033[36mswt3 init --profile eu-ai-act-high-risk\033[0m")
     print("  Docs: https://sovereign.tenova.io/docs/\n")
 

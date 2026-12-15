@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional
 from urllib.request import urlopen
 from urllib.error import URLError
 
-VERSION = "8.2.0"
+VERSION = "8.6.0"
 PYPI_URL = "https://pypi.org/pypi/swt3-ai/json"
 NPM_URL = "https://registry.npmjs.org/@tenova/swt3-ai"
 

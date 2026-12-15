@@ -8,6 +8,18 @@ mints AI-HW.1 Witness Anchors on a configurable interval.
 
 > **Protocol Spec:** [swt3.ai/spec](https://swt3.ai/spec) | **Registry:** [swt3.ai/registry](https://swt3.ai/registry) | **Verify:** [swt3.ai/verify](https://swt3.ai/verify)
 
+## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
+
+Financial services AI is in production without a compliance evidence chain. v8.6.0 activates the FIN namespace with two seed primitives: FIN-ADV.1 (adverse action/suitability witness) and FIN-EXEC.1 (autonomous execution gate). Both are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidelines, FSB Sound Practices, BSA-AML-AI, SEC-AI-DISC, and AGENTIC-PAYMENT.
+
+The K8s Witness DaemonSet's hardware attestation anchors now map to 193 regulatory frameworks via the bundled crosswalk data. For multi-tenant clusters serving financial services customers alongside existing workloads, one DaemonSet deployment covers all of them.
+
+- FIN namespace activated with 2 seed primitives (FIN-ADV.1, FIN-EXEC.1)
+- 8 new FIN fingerprint test vectors with cross-language parity (94 total, 111 conformance vectors)
+- 302 procedures, 193 frameworks, 11 SDK languages
+
+---
+
 ## v8.5.0 -- Healthcare Accountability, Independent Evaluation + Incident Response
 
 Five new procedures spanning healthcare, safety evaluation, incident response, and orbital compute.
