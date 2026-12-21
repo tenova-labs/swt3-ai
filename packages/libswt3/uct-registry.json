@@ -3,7 +3,7 @@
   "protocol": "SWT3",
   "publisher": "Tenable Nova LLC",
   "license": "Apache-2.0",
-  "generated_at": "2026-06-06T00:00:00Z",
+  "generated_at": "2026-12-22T00:00:00Z",
   "description": "Universal Control Taxonomy (UCT) Registry. Defines the factor semantics, evaluation rules, and framework cross-references for every SWT3-anchored compliance procedure. Covers NIST 800-53, NIST AI RMF, CMMC, 800-171, FedRAMP, DoD RMF, EU AI Act, ISO 42001, GDPR, Five-Eyes Agentic AI, OWASP Agentic Top 10, SR 11-7, Colorado SB 26-189, Illinois SB 315, GPAI Code of Practice, EO 14110, EO 14028, OSHA 1926, and HIPAA.",
   "citation": "When referencing these procedures in automated tools or derivative works, cite as: UCT Registry v1.0, Tenable Nova LLC (https://sovereign.tenova.io/registry/). SWT3 and Universal Control Taxonomy are trademarks of Tenable Nova LLC. Patent pending.",
   "fingerprint_formula": "SHA256('WITNESS:' + tenant_id + ':' + procedure_id + ':' + factor_a + ':' + factor_b + ':' + factor_c + ':' + timestamp_ms)[0:12]",
@@ -4767,7 +4767,8 @@
         "FDA-21CFR820": "820.180",
         "HIPAA": "164.508"
       },
-      "namespace": "HCF"
+      "namespace": "HCF",
+      "notes": "Retired in v8.5.0. Retained so existing anchors remain verifiable."
     },
     "AI-INF.3": {
       "procedure_id": "AI-INF.3",
@@ -8341,6 +8342,44 @@
       },
       "namespace": "AI"
     },
+    "AI-TASK.1": {
+      "procedure_id": "AI-TASK.1",
+      "parent_control": "AI-TASK",
+      "title": "Task Outcome Attestation",
+      "category": "AI",
+      "scope": "ai_governance",
+      "check_type": "AI_TASK_OUTCOME",
+      "factors": {
+        "factor_a": {
+          "label": "step_count",
+          "description": "Number of witnessed steps that make up the task.",
+          "regulatory_ref": "EU AI Act Art. 12(1)"
+        },
+        "factor_b": {
+          "label": "cost_ratio_x1000",
+          "description": "Witnessed cost relative to declared cost, multiplied by 1000. 0 when no cost was declared.",
+          "regulatory_ref": "SR 11-7 Model Risk Management"
+        },
+        "factor_c": {
+          "label": "outcome_code",
+          "description": "Declared task outcome: 0=completed, 1=partial, 2=failed, 3=timeout, 4=abandoned.",
+          "regulatory_ref": "ISO 42001 9.1"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_a >= 1 and factor_c == 0",
+        "description": "PASS when the task contains at least one witnessed step and its declared outcome is completed."
+      },
+      "frameworks": {
+        "CMMC-v2.0": "AU.L2-3.3.1",
+        "EU-AI-ACT": "Art.12(1)",
+        "GPAI-CoP": "Art.5.2",
+        "ISO-42001": "9.1",
+        "NIST-800-53": "SA-4(10)",
+        "SR-11-7": "Model Risk Management"
+      },
+      "namespace": "AI"
+    },
     "AI-LCM.1": {
       "procedure_id": "AI-LCM.1",
       "parent_control": "AI-LCM",
@@ -9582,6 +9621,41 @@
         "OWASP-AGENTIC": "MCP-01",
         "NIS-2": "Art.21(2)(i)",
         "IETF-WAG": "Credential Revocation"
+      },
+      "namespace": "NHI"
+    },
+    "NHI-EXPIRE.1": {
+      "procedure_id": "NHI-EXPIRE.1",
+      "parent_control": "NHI-EXPIRE",
+      "title": "Credential Expiration Attestation",
+      "category": "NHI",
+      "scope": "nhi_governance",
+      "check_type": "NHI_CREDENTIAL_EXPIRATION",
+      "factors": {
+        "factor_a": {
+          "label": "credential_ref",
+          "description": "Identifier derived from the expiring credential. The credential itself is never transmitted.",
+          "regulatory_ref": "NIST 800-53 IA-5(13)"
+        },
+        "factor_b": {
+          "label": "expires_epoch_s",
+          "description": "Credential expiration time in epoch seconds.",
+          "regulatory_ref": "NIST 800-53 IA-5(13)"
+        },
+        "factor_c": {
+          "label": "renewal_flags",
+          "description": "Packed value recording whether the credential is renewable and its grace period.",
+          "regulatory_ref": "EU AI Act Art. 15(3)"
+        }
+      },
+      "evaluation": {
+        "expression": "factor_a > 0",
+        "description": "PASS when the expiring credential is identified. The expiration event itself is recorded as evidence."
+      },
+      "frameworks": {
+        "NIST-800-53": "IA-5(13)",
+        "EU-AI-ACT": "Art.15(3)",
+        "OWASP-AGENTIC": "MCP-01"
       },
       "namespace": "NHI"
     },
@@ -10844,7 +10918,7 @@
         "SOC-2": "CC7.2"
       },
       "namespace": "INF",
-      "notes": "Infrastructure anchors land in the same ledger and Merkle tree as AI inference anchors. The unified evidence tree is the differentiator: no competitor has both AI inference telemetry and infrastructure audit events in a single cryptographic commitment. Canonical hash computed using SWT3 Deterministic Canonical JSON (alphabetic key sort, no HTML escaping) for cross-language parity."
+      "notes": "Infrastructure audit events are witnessed into the same evidence ledger as AI inference anchors."
     },
     "AI-ORBIT.1": {
       "procedure_id": "AI-ORBIT.1",
@@ -10957,15 +11031,15 @@
     }
   },
   "namespaces": {
-    "AI": "Artificial Intelligence governance, model integrity, inference witnessing (140 procedures)",
+    "AI": "Artificial Intelligence governance, model integrity, inference witnessing (148 procedures)",
     "INF": "Infrastructure controls, OS hardening, network, database, web, container, endpoint",
     "FIN": "Financial services model risk management, SR 11-7 / SR 26-2 compliance (7 procedures)",
     "CON": "Construction site accountability, structural verification, OSHA 1926 compliance",
     "HCF": "Healthcare AI accountability, diagnostic traceability, HIPAA / 21 CFR Part 11 compliance",
-    "NHI": "Non-Human Identity governance, credential lifecycle witnessing, agent delegation auditing (6 procedures)",
+    "NHI": "Non-Human Identity governance, credential lifecycle witnessing, agent delegation auditing (7 procedures)",
     "HBOM": "Hardware Bill of Materials, component lifecycle, thermal/water/power attestation (6 procedures)",
     "DPP": "Digital Product Passport, battery state of health, charge cycle, degradation, end-of-life witnessing (4 procedures)",
-    "ADR": "Automated Demand Response, curtailment verification, carbon credit attestation, grid signal correlation (6 procedures)",
+    "ADR": "Automated Demand Response, curtailment verification, carbon credit attestation, grid signal correlation (7 procedures)",
     "A2A": "Agent-to-Agent protocol governance, task delegation lifecycle, Agent Card discovery, context chain linking (3 procedures)"
   }
 }

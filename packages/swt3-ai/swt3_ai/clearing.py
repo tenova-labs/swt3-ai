@@ -211,6 +211,7 @@ AI_PROCEDURES = [
     # ── Vertical: Non-Human Identity (NHI) ──
     "NHI-AGENT.1",    # Agent-to-Agent Credential Delegation
     "NHI-CYCLE.1",    # Credential Lifecycle Event Witnessing
+    "NHI-EXPIRE.1",   # Credential Expiration Attestation
     "NHI-PRIV.1",     # Privilege Change Witnessing
     "NHI-REVOKE.1",   # Credential Revocation Attestation
     "NHI-ROTATE.1",   # Credential Rotation Attestation
