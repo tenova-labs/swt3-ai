@@ -10,6 +10,9 @@
 import { createHmac } from "node:crypto";
 import { createRequire } from "node:module";
 
+// ES module: no global `require`. Needed for the synchronous loads in this file.
+const require = createRequire(import.meta.url);
+
 // ── Algorithm Constants ──────────────────────────────────────────────
 
 export const SIGNING_ALGORITHM_HMAC = "hmac-sha256" as const;

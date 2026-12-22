@@ -6,11 +6,11 @@
  * the evidence chain of constituent steps via a Merkle rollup.
  */
 
-import { mintFingerprint, sha256Truncated, timestampMs } from "./fingerprint";
-import { getMerkleRoot } from "./merkle";
-import type { WitnessPayload, TaskReceipt } from "./types";
-import { COST_SOURCE_CODES, TASK_OUTCOME_CODES } from "./types";
-import type { LifecycleChain } from "./witness";
+import { mintFingerprint, sha256Truncated, timestampMs } from "./fingerprint.js";
+import { getMerkleRoot } from "./merkle.js";
+import type { WitnessPayload, TaskReceipt } from "./types.js";
+import { COST_SOURCE_CODES, TASK_OUTCOME_CODES } from "./types.js";
+import type { LifecycleChain } from "./witness.js";
 
 type WitnessRef = {
   config: {

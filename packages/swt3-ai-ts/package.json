@@ -26,7 +26,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc && cp -r src/data dist/data",
+    "build": "tsc && mkdir -p dist/data && cp -r src/data/. dist/data/",
     "test": "node --experimental-vm-modules node_modules/.bin/vitest run",
     "test:vectors": "npx tsx test/fingerprint.test.ts",
     "typecheck": "tsc --noEmit"

@@ -18,6 +18,10 @@
  */
 
 import type { WitnessPayload, WitnessReceipt } from "../types.js";
+import { createRequire } from "node:module";
+
+// ES module: no global `require`. Needed for the synchronous loads in this file.
+const require = createRequire(import.meta.url);
 
 // GenAI semantic conventions: known provider prefixes -> gen_ai.system value
 const GENAI_SYSTEM_MAP: Record<string, string> = {

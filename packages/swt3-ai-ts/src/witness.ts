@@ -62,6 +62,15 @@ import { QUANTIZATION_CODES, POLICY_CATEGORIES, BINDING_METHODS, APPROVAL_STATUS
 import { loadConfig as loadConfigFromFile, loadFullConfig, validatePolicy } from "./config.js";
 import type { TrustMeshConfig, HardwareConfig, DensityPolicyConfig, McpPolicyConfig, MerkleConfig, ChainRule, ChainPolicyViolation, RuntimeProfileConfig, ModelTransitionReceipt } from "./types.js";
 import { MerkleAccumulator } from "./merkle.js";
+import { TaskBuilder } from "./task.js";
+import { ORCHESTRATION_TOPOLOGY_CODES, EVICTION_METHOD_CODES } from "./types.js";
+import { EvidenceExporter } from "./exporters/evidence.js";
+import { createRequire } from "node:module";
+
+// This package is an ES module, which has no global `require`. The synchronous
+// loads below (node: builtins, optional peers) need one in plain Node.js.
+// Vitest supplies `require`, so the test suite alone does not catch its absence.
+const require = createRequire(import.meta.url);
 
 // ── Lifecycle Chain Stages (v6.0) ────────────────────────────────────
 
@@ -475,7 +484,7 @@ export class Witness {
   private _localMode: boolean;
   private _localCtaCount = 0;
   private _chainTrustLevels: number[] = [];
-  _activeTask: import("./task").TaskBuilder | null = null;
+  _activeTask: import("./task.js").TaskBuilder | null = null;
   private _onViolation?: (violation: ChainPolicyViolation) => void;
   private _walPath?: string;
   private _sampledSkipCounts: Record<string, number> = {};
@@ -4550,7 +4559,6 @@ export class Witness {
     agentCount: number;
     dependencyDepth?: number;
   }): WitnessPayload {
-    const { ORCHESTRATION_TOPOLOGY_CODES } = require("./types.js");
     const fa = ORCHESTRATION_TOPOLOGY_CODES[options.topology] ?? 0;
     const fb = Math.max(options.agentCount, 0);
     const fc = Math.max(options.dependencyDepth ?? 0, 0);
@@ -4618,7 +4626,6 @@ export class Witness {
     tokensAfter: number;
     evictionMethod?: string;
   }): WitnessPayload {
-    const { EVICTION_METHOD_CODES } = require("./types.js");
     const eviction = options.evictionMethod ?? "none";
     const fa = Math.max(options.tokensBefore, 0);
     const fb = Math.max(options.tokensAfter, 0);
@@ -7505,8 +7512,6 @@ export class Witness {
    * tenant, agent, clearing level, and credential state.
    */
   exportEvidence(): import("./exporters/evidence.js").EvidenceExporter {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { EvidenceExporter } = require("./exporters/evidence.js");
     return new EvidenceExporter({
       walDir: this._walPath,
       tenantId: this.config.tenantId,
@@ -8410,10 +8415,10 @@ export class Witness {
   async task(
     name: string,
     opts: { taskType?: string },
-    callback: (task: import("./task").TaskBuilder) => Promise<void>,
-  ): Promise<import("./types").TaskReceipt> {
-    const { TaskBuilder } = await import("./task");
-    const { TASK_OUTCOME_CODES: TOC } = await import("./types");
+    callback: (task: import("./task.js").TaskBuilder) => Promise<void>,
+  ): Promise<import("./types.js").TaskReceipt> {
+    const { TaskBuilder } = await import("./task.js");
+    const { TASK_OUTCOME_CODES: TOC } = await import("./types.js");
     if (this._activeTask !== null) {
       throw new Error("Nested tasks not supported in v8.3");
     }
@@ -8448,8 +8453,7 @@ export class Witness {
   beginTask(
     name: string,
     opts?: { taskType?: string },
-  ): import("./task").TaskBuilder {
-    const { TaskBuilder } = require("./task");
+  ): import("./task.js").TaskBuilder {
     if (this._activeTask !== null) {
       throw new Error("Nested tasks not supported in v8.3");
     }

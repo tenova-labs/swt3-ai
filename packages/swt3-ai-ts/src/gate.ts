@@ -7,6 +7,10 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
+import { createRequire } from "node:module";
+
+// ES module: no global `require`. Needed for the synchronous loads in this file.
+const require = createRequire(import.meta.url);
 
 const GATE_FILENAMES = [".swt3-gate.yml", "swt3-gate.yml", ".swt3-gate.yaml", "swt3-gate.yaml"];
 const VALID_TOP_LEVEL_KEYS = new Set(["version", "name", "strict", "metadata", "models", "defaults", "frameworks"]);
