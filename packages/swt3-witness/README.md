@@ -8,6 +8,18 @@ mints AI-HW.1 Witness Anchors on a configurable interval.
 
 > **Protocol Spec:** [swt3.ai/spec](https://swt3.ai/spec) | **Registry:** [swt3.ai/registry](https://swt3.ai/registry) | **Verify:** [swt3.ai/verify](https://swt3.ai/verify)
 
+## v8.7.0 -- Helm Chart Image Tag Fix + Registry Sync
+
+The Helm chart now takes its default container image tag from the chart's `appVersion` (`image.tag` defaults to empty in `values.yaml`), so the chart and image versions cannot drift apart. Previously the chart pinned an older image tag by default. An explicit `image.tag` still overrides. `build.sh` now reads its default tag from `package.json`.
+
+- Helm daemonset image tag defaults to the chart `appVersion`; explicit `image.tag` still overrides
+- Model transition helper in the Python and TypeScript SDKs (AI-DECOM.1 + AI-RECOMM.1), for recording model replacements
+- UCT Registry sync: AI-TASK.1 and NHI-EXPIRE.1 registered; AI-TOOL.1 factor definitions corrected to match what the SDKs record
+- AIUC-1 added to the public crosswalk registry
+- 304 procedures and 194 frameworks in the public registry, 11 SDK languages
+
+---
+
 ## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
 
 Financial services AI is in production without a compliance evidence chain. v8.6.0 activates the FIN namespace with two seed primitives: FIN-ADV.1 (adverse action/suitability witness) and FIN-EXEC.1 (autonomous execution gate). Both are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidelines, FSB Sound Practices, BSA-AML-AI, SEC-AI-DISC, and AGENTIC-PAYMENT.

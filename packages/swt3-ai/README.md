@@ -16,6 +16,63 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ---
 
+## v8.7.0 -- Model Continuity + Registry Sync
+
+Hosted AI models have finite lifetimes. Providers publish deprecation schedules and retire model versions on fixed dates, and several widely used hosted models are being retired in early 2027. Every affected workload has to move to a replacement. Months later, a reviewer will ask which model produced a given decision, when the model changed, and whether the replacement was validated before it went live. Deployment logs answer part of that, but they are written and stored by the party being reviewed, and they rarely record how many workflows depended on the old model or what validation preceded the cutover.
+
+v8.7.0 adds a model transition helper that records a model replacement as two linked anchors: AI-DECOM.1 for the model taken out of service and AI-RECOMM.1 for the replacement, sharing one cycle ID. It uses existing procedures and the locked fingerprint formula, so the anchors verify with every SDK.
+
+It is a record-only call. You switch models in your own code and report what happened; the SDK does not route, intercept, or block any traffic. An incomplete migration or validation is recorded as-is, so the evidence reflects what actually happened.
+
+### Why This Matters
+
+**For engineering teams migrating models:** one call at cutover records the retired model, the replacement, how many call sites or workflows were migrated, and the validation performed, linked as one event. Inside a chain block, several transitions in the same programme of work share the chain's cycle ID. Both anchors are always recorded together, even when probabilistic sampling is enabled.
+
+**For model risk and vendor review teams:** bank and enterprise vendor questionnaires ask which underlying models a service uses and how model changes are managed. The transition anchors give a dated, independently verifiable record of each change and the validation behind it, which can be compared with the organization's own release records.
+
+**For AI insurance and certification reviews:** change accountability and pre-deployment testing appear in AI agent standards such as AIUC-1 (controls E004 and C002). The [AIUC-1 crosswalk](https://sovereign.tenova.io/guides/aiuc-1-crosswalk.html) maps these and other controls to SWT3 procedures. It is published in the UCT Registry and will be included in the SDK-bundled crosswalk data in a later release.
+
+### New SDK Method
+
+| Method | What it records | Procedures |
+|--------|-----------------|------------|
+| `witness_model_transition()` | A model replacement as linked decommission and re-commission anchors | AI-DECOM.1, AI-RECOMM.1 |
+
+```python
+from swt3_ai import Witness
+
+witness = Witness(
+    endpoint="https://your-instance.example.com/api/v1/witness",
+    api_key="axm_your_key",
+    tenant_id="PROD",
+)
+
+receipt = witness.witness_model_transition(
+    "model-a-2025",               # model taken out of service
+    "model-b-2026",               # replacement
+    dependencies_mapped=12,       # call sites or workflows that used the old model
+    dependencies_resolved=12,     # of those, how many were migrated
+    checks_required=8,            # validation checks required before cutover
+    checks_passed=8,              # checks that passed
+    validation_mode="shadow_mode",   # full_validation | shadow_mode | limited_scope
+    reason="provider_retirement",    # provider_retirement | upgrade | cost | performance | other
+)
+print(receipt.cycle_id)           # shared by receipt.decommission and receipt.recommission
+# -> AI-DECOM.1 + AI-RECOMM.1 anchors
+```
+
+### Also in This Release
+
+- Model transition helper: `witness_model_transition()` (Python) and `witnessModelTransition()` (TypeScript), with a `ModelTransitionReceipt` and `MODEL_TRANSITION_REASONS`
+- 4 new cross-language fingerprint vectors for model transitions (98 total)
+- UCT Registry sync: AI-TASK.1 and NHI-EXPIRE.1 registered; SDK procedure catalogs aligned with the registry (189 SDK procedures), with parity tests that fail if they drift
+- AI-TOOL.1 registry factor definitions corrected to match what the SDKs record (no fingerprint or SDK behavior change)
+- AIUC-1 added to the public crosswalk registry
+- 304 procedures and 194 frameworks in the public registry, 11 SDK languages
+- Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html)
+
+---
+
 ## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
 
 Financial services AI is in production without a compliance evidence chain. Banks are deploying credit decisioning models under SR 11-7. Insurance companies are running suitability algorithms under state-level NAIC model bulletins. Payment agents are executing autonomous transactions through x402 and Stripe. In every case, when the model output triggers an adverse action notice or breaches a risk limit, there is no cryptographic record of what the model's score was, what threshold it was measured against, or which limit type was checked. The regulator asks "was the applicant's score above your adverse action threshold?" and the team scrambles to reconstruct the answer from application logs.

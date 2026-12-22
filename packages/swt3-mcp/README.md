@@ -10,6 +10,20 @@ SWT3 (Sovereign Witness Traceability) works by hashing your AI's inputs and outp
 
 ---
 
+## v8.7.0 -- Model Continuity + Registry Sync
+
+### Why This Matters for MCP
+
+Providers retire hosted models on fixed dates, and reviewers later ask which model produced a decision, when it changed, and whether the replacement was validated. v8.7.0 adds a model transition helper to the Python and TypeScript SDKs that records a model replacement as linked AI-DECOM.1 and AI-RECOMM.1 anchors sharing one cycle ID. The helper is not yet exposed as an MCP tool; anchors it produces use the locked fingerprint formula and verify with `verify_anchor` like any other anchor.
+
+**Registry and crosswalk.** AI-TASK.1 and NHI-EXPIRE.1 are now registered in the UCT Registry, and the AI-TOOL.1 factor definitions in the registry were corrected to match what the SDKs and MCP middleware record. AIUC-1, a certification standard for AI agents, is added to the public crosswalk registry; see the [AIUC-1 crosswalk](https://sovereign.tenova.io/guides/aiuc-1-crosswalk.html).
+
+- 4 new cross-language fingerprint vectors for model transitions (98 total)
+- 304 procedures and 194 frameworks in the public registry, 11 SDK languages
+- Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html)
+
+---
+
 ## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
 
 ### Why This Matters for MCP

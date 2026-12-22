@@ -15,6 +15,19 @@ EU AI Act GPAI transparency obligations enforced since **August 2, 2026**. High-
 
 ---
 
+## v8.7.0 -- Model Continuity + Registry Sync
+
+Providers retire hosted models on fixed dates, and reviewers later ask which model produced a decision, when it changed, and whether the replacement was validated. v8.7.0 adds a model transition helper to the Python and TypeScript SDKs that records a model replacement as linked AI-DECOM.1 and AI-RECOMM.1 anchors sharing one cycle ID. The anchors use existing procedures and the locked fingerprint formula, so their fingerprints verify with this SDK unchanged.
+
+- Model transition helper in the Python and TypeScript SDKs (AI-DECOM.1 + AI-RECOMM.1, shared cycle ID; record-only, no traffic routing or blocking)
+- 4 new cross-language fingerprint vectors for model transitions (98 total)
+- UCT Registry sync: AI-TASK.1 and NHI-EXPIRE.1 registered; AI-TOOL.1 factor definitions corrected to match what the SDKs record
+- AIUC-1 added to the public crosswalk registry
+- 304 procedures and 194 frameworks in the public registry, 11 SDK languages
+- Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html)
+
+---
+
 ## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
 
 Financial services AI is in production without a compliance evidence chain. v8.6.0 activates the FIN namespace with two seed primitives: FIN-ADV.1 (adverse action/suitability witness) and FIN-EXEC.1 (autonomous execution gate). Both are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidelines, FSB Sound Practices, BSA-AML-AI, SEC-AI-DISC, and AGENTIC-PAYMENT.
