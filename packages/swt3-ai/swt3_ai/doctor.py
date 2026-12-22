@@ -289,7 +289,7 @@ def print_doctor_results(checks: List[DoctorCheck], use_json: bool = False, ci_m
 
     print(f"\n  {p} passed, {w} warnings, {fl} failures\n")
 
-    print("  \033[33mNew in v8.6.0:\033[0m FIN vertical (adverse action + execution gate), 4 new adapters (Fireworks AI, TGI, LangChain.js, LiteLLM Proxy). 36 Python adapters, 302 procedures.")
+    print("  \033[33mNew in v8.7.0:\033[0m witness_model_transition() records a model replacement as linked AI-DECOM.1 + AI-RECOMM.1 anchors. 304 procedures.")
     print("  Configure: \033[36mswt3 init --profile eu-ai-act-high-risk\033[0m")
     print("  Docs: https://sovereign.tenova.io/docs/\n")
 

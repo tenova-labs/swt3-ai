@@ -2,18 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.tenova/swt3-witness",
   "title": "SWT3 AI Witness",
-  "description": "Cryptographic AI governance and audit. 82 tools, 189 frameworks, 5 Terraform modules (AWS/Azure/GCP). EU AI Act, NIST, CMMC, MCP Top 10.",
+  "description": "Cryptographic AI governance and audit. 84 tools, 193 frameworks, 5 Terraform modules (AWS/Azure/GCP). EU AI Act, NIST, CMMC, MCP Top 10.",
   "websiteUrl": "https://tenova.io",
   "repository": {
     "url": "https://github.com/tenova-labs/swt3-ai",
     "source": "github"
   },
-  "version": "8.6.0",
+  "version": "8.7.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@tenova/swt3-mcp",
-      "version": "8.6.0",
+      "version": "8.7.0",
       "transport": {
         "type": "stdio"
       },
