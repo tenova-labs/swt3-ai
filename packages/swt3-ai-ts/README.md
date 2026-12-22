@@ -72,6 +72,13 @@ console.log(receipt.cycleId);        // shared by receipt.decommission and recei
 - 304 procedures and 194 frameworks in the public registry, 11 SDK languages
 - Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html)
 
+### Fixed in This Release
+
+- **Loading in Node.js:** versions 8.3.0 to 8.6.0 could not be imported in Node.js (`ERR_MODULE_NOT_FOUND`) because of extensionless relative imports. Fixed, with a test that compiles the package and loads it in a separate plain Node.js process, outside the test runner.
+- **Local mode and other calls in plain Node.js:** `new Witness({})` (local mode, no API key) and several other calls threw `ReferenceError: require is not defined` outside a test runner: `beginTask()`, `Witness.hashModelFile()`, sampling below 1.0, `loadGateConfig()`, the OpenTelemetry exporter, `witnessOrchestrationTopology()`, `witnessContextWindow()`, and `exportEvidence()`. This also affected 8.2.0. Fixed.
+- **Reported versions:** evidence bundles recorded `sdkVersion` 0.6.1, and the `swt3` CLI and `swt3 doctor` showed 0.5.2 or 0.6.1. All now report the installed package version.
+- If you are on 8.2.0 to 8.6.0, upgrade: `npm install @tenova/swt3-ai@8.7.0`.
+
 ---
 
 ## v8.6.0 -- FIN Vertical Activation + 4 New Adapters

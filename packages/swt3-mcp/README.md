@@ -35,6 +35,12 @@ v8.7.0 adds a model transition helper to the Python and TypeScript SDKs. It reco
 - 304 procedures and 194 frameworks in the public registry, 11 SDK languages
 - Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html)
 
+**Fixed in this release.**
+
+- **Clean installs work again.** Versions 0.6.0 through 8.6.0 were published with a dependency on a local path (`file:../swt3-ai-ts`) instead of a registry version, so `npx @tenova/swt3-mcp` and other fresh installs failed at startup with `Cannot find package '@tenova/swt3-ai'`. 8.7.0 depends on `@tenova/swt3-ai` `^8.7.0` from npm, and the package now refuses to publish with a local dependency path.
+- **Server version:** `serverInfo.version` reported 0.7.9. It now reports the installed package version.
+- **Upgrade:** run `npx @tenova/swt3-mcp@8.7.0`, or update the version in your MCP client configuration.
+
 ---
 
 ## v8.6.0 -- FIN Vertical Activation + 4 New Adapters

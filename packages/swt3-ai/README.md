@@ -71,6 +71,11 @@ print(receipt.cycle_id)           # shared by receipt.decommission and receipt.r
 - 304 procedures and 194 frameworks in the public registry, 11 SDK languages
 - Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html)
 
+### Fixed in This Release
+
+- **Evidence metadata:** evidence bundles and chain monitor audit reports recorded `sdk_version` 0.6.1 regardless of the installed version. They now record the installed package version.
+- **One version source:** the `swt3` CLI, `swt3 doctor`, verify-chain, the mock server, and the upgrade check now read the version from the package itself, so they can no longer drift from the installed release.
+
 ---
 
 ## v8.6.0 -- FIN Vertical Activation + 4 New Adapters
