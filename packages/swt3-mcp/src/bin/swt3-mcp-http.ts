@@ -32,6 +32,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { loadConfig } from "../config.js";
 import { createServer } from "../server.js";
 import { installShutdownHandlers } from "../shutdown.js";
+import { countTools } from "../tool-count.js";
 
 const PORT = parseInt(process.env.SWT3_MCP_PORT || "3100", 10);
 const HOST = "127.0.0.1";
@@ -40,6 +41,9 @@ const AUTH_TOKEN = process.env.SWT3_MCP_TOKEN || null;
 
 const bundle = loadConfig();
 const mcpConfig = bundle.config;
+
+// Tool count for /health, computed once from the server itself (null if counting fails).
+let toolCount: Promise<number | null> | undefined;
 
 function setCorsHeaders(res: ServerResponse): void {
   if (!ALLOWED_ORIGIN) return;
@@ -83,8 +87,10 @@ const httpServer = createHttpServer(async (req, res) => {
 
   // Health check (no auth required -- status only, no data)
   if (req.method === "GET" && req.url === "/health") {
+    toolCount ??= countTools(mcpConfig, bundle).catch(() => null);
+    const tools = await toolCount;
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ status: "ok", transport: "streamable-http", tools: 82 }));
+    res.end(JSON.stringify({ status: "ok", transport: "streamable-http", tools }));
     return;
   }
 
