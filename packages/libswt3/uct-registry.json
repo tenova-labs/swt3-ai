@@ -5637,24 +5637,24 @@
       "check_type": "AI_TOOL_CALL_WITNESSING",
       "factors": {
         "factor_a": {
-          "label": "tool_name_hash",
-          "description": "SHA-256 truncated hash of the tool/function name invoked by the agent.",
+          "label": "call_witnessed",
+          "description": "Always 1: the tool call was witnessed. The tool name is carried in the anchor context at clearing levels 0-1.",
           "regulatory_ref": "EU AI Act Art. 14(4); NIST AI RMF GOVERN 1.7"
         },
         "factor_b": {
-          "label": "args_hash",
-          "description": "SHA-256 truncated hash of the serialized tool arguments.",
+          "label": "latency_ms",
+          "description": "Tool call execution time in milliseconds, as observed by the witness.",
           "regulatory_ref": "EU AI Act Art. 14(4)"
         },
         "factor_c": {
           "label": "outcome",
-          "description": "Tool call outcome: 1 = success, 0 = failure.",
+          "description": "Tool call outcome: 1 = success, 0 = failure or exception.",
           "regulatory_ref": "EU AI Act Art. 14(4)"
         }
       },
       "evaluation": {
-        "expression": "factor_a != '' and factor_b != ''",
-        "description": "Verifies that the tool call was captured with both name and arguments hashed. Verdict is always PASS when the witness fires."
+        "expression": "factor_b >= factor_a",
+        "description": "Verifies that the tool call was witnessed with a recorded execution time. The outcome (factor_c) is recorded as evidence and is not part of the verdict."
       },
       "frameworks": {
         "EU-AI-ACT": "Art.12(1)",
