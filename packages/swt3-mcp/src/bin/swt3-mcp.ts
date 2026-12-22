@@ -15,6 +15,7 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { loadConfig } from "../config.js";
 import { createServer } from "../server.js";
+import { installShutdownHandlers } from "../shutdown.js";
 
 try {
   const bundle = loadConfig();
@@ -28,6 +29,8 @@ try {
       "swt3-mcp: use the signup tool to create a free account\n",
     );
   }
+
+  installShutdownHandlers({ close: () => server.close() });
 
   await server.connect(transport);
 } catch (err) {

@@ -73,7 +73,7 @@ import { REGISTRY_RESOURCE } from "./resources/registry.js";
 import { HEALTH_RESOURCE } from "./resources/health.js";
 import { verifyAnchorChain } from "./chain-verifier.js";
 import { loadDensityPolicy } from "./density-policy.js";
-import { startRedisReader, stopRedisReader, getReaderState } from "./redis-reader.js";
+import { startRedisReader, getReaderState } from "./redis-reader.js";
 import { mintFingerprint, timestampMs, signPayload } from "./fingerprint.js";
 import { PACKAGE_VERSION } from "./version.js";
 
@@ -1947,9 +1947,8 @@ export function createServer(config: McpConfig, bundle?: McpConfigBundle): McpSe
     }),
   );
 
-  // Graceful shutdown hook for Redis reader
-  process.on("SIGTERM", () => { stopRedisReader(); });
-  process.on("SIGINT", () => { stopRedisReader(); });
+  // Signal handling lives in the entry points (src/shutdown.ts), not here:
+  // createServer() runs once per request in HTTP mode.
 
   return server;
 }

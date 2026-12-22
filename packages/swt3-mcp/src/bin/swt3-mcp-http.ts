@@ -31,6 +31,7 @@ import { createServer as createHttpServer, type IncomingMessage, type ServerResp
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { loadConfig } from "../config.js";
 import { createServer } from "../server.js";
+import { installShutdownHandlers } from "../shutdown.js";
 
 const PORT = parseInt(process.env.SWT3_MCP_PORT || "3100", 10);
 const HOST = "127.0.0.1";
@@ -156,12 +157,8 @@ httpServer.listen(PORT, HOST, () => {
   );
 });
 
-// Graceful shutdown
-function shutdown() {
-  process.stderr.write("swt3-mcp-http: shutting down...\n");
-  httpServer.close(() => process.exit(0));
-  setTimeout(() => process.exit(1), 5000);
-}
-
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+// Graceful shutdown: stop the Redis reader, then stop accepting connections.
+installShutdownHandlers({
+  message: "swt3-mcp-http: shutting down...\n",
+  close: () => new Promise<void>((resolve) => httpServer.close(() => resolve())),
+});
