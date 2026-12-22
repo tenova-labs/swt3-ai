@@ -10,12 +10,24 @@ mints AI-HW.1 Witness Anchors on a configurable interval.
 
 ## v8.7.0 -- Helm Chart Image Tag Fix + Registry Sync
 
-The Helm chart now takes its default container image tag from the chart's `appVersion` (`image.tag` defaults to empty in `values.yaml`), so the chart and image versions cannot drift apart. Previously the chart pinned an older image tag by default. An explicit `image.tag` still overrides. `build.sh` now reads its default tag from `package.json`.
+A witness agent's evidence is only as trustworthy as your knowledge of which agent is running. Chart versions 8.5.0 and 8.6.0 deployed the 8.4.0 container image by default, because the image tag was hardcoded in `values.yaml` and `build.sh`. An install of the 8.6.0 chart without an explicit `image.tag` ran the 8.4.0 agent, and nothing in the install output said so.
+
+v8.7.0 removes the hardcoded tag. The daemonset image tag now defaults to the chart's `appVersion`, `values.yaml` leaves `image.tag` empty, and `build.sh` reads its default tag from `package.json`. The chart version and the image version can no longer drift apart. An explicit `image.tag` still overrides.
+
+**Why this matters for operators:** if you installed chart 8.5.0 or 8.6.0 without setting `image.tag`, your cluster is running the 8.4.0 image. Check which image is deployed, upgrade with your usual values file, then check again:
+
+```bash
+kubectl get daemonset -A -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.template.spec.containers[*].image}{"\n"}{end}' | grep swt3-witness
+helm upgrade swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 8.7.0 -f your-values.yaml
+```
+
+If you pin `image.tag` deliberately, nothing changes for you; the pinned tag is still used.
+
+**Also in this release:** the Python and TypeScript SDKs add a model transition helper that records a model replacement as linked AI-DECOM.1 and AI-RECOMM.1 anchors, AI-TASK.1 and NHI-EXPIRE.1 are registered in the UCT Registry, the AI-TOOL.1 registry definition now matches what the SDKs record, and AIUC-1 is added to the public crosswalk registry.
 
 - Helm daemonset image tag defaults to the chart `appVersion`; explicit `image.tag` still overrides
-- Model transition helper in the Python and TypeScript SDKs (AI-DECOM.1 + AI-RECOMM.1), for recording model replacements
-- UCT Registry sync: AI-TASK.1 and NHI-EXPIRE.1 registered; AI-TOOL.1 factor definitions corrected to match what the SDKs record
-- AIUC-1 added to the public crosswalk registry
+- `build.sh` default tag read from `package.json`
+- The agent's `/health` endpoint and startup log now report the installed package version; they previously reported a hardcoded 0.7.9
 - 304 procedures and 194 frameworks in the public registry, 11 SDK languages
 
 ---
@@ -208,10 +220,10 @@ Five standards bodies converged on agent governance requirements in Q3-Q4 2026. 
 
 ```bash
 # Local mode -- anchors emit as structured JSON to stdout
-helm install swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 0.7.8
+helm install swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 8.7.0
 
 # Cloud mode -- anchors flush to the SWT3 cloud endpoint
-helm install swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 0.7.8 \
+helm install swt3 oci://ghcr.io/tenova-labs/charts/swt3-witness --version 8.7.0 \
   --set config.mode=cloud \
   --set cloud.apiKey=axm_YOUR_KEY \
   --set cloud.tenantId=YOUR_TENANT
@@ -269,7 +281,7 @@ Returns:
 ```json
 {
   "status": "ok",
-  "version": "0.7.8",
+  "version": "8.7.0",
   "mode": "local",
   "silicon_vendor": "nvidia",
   "topology": "single",
@@ -289,7 +301,7 @@ Returns:
 ## Container Image
 
 ```bash
-docker pull ghcr.io/tenova-labs/swt3-witness:0.7.8
+docker pull ghcr.io/tenova-labs/swt3-witness:8.7.0
 ```
 
 ## License

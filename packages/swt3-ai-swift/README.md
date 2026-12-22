@@ -16,14 +16,31 @@ EU AI Act GPAI transparency obligations enforce **August 2, 2026**. High-risk en
 
 ## v8.7.0 -- Model Continuity + Registry Sync
 
-Providers retire hosted models on fixed dates, and reviewers later ask which model produced a decision, when it changed, and whether the replacement was validated. v8.7.0 adds a model transition helper to the Python and TypeScript SDKs that records a model replacement as linked AI-DECOM.1 and AI-RECOMM.1 anchors sharing one cycle ID. The anchors use existing procedures and the locked fingerprint formula, so their fingerprints verify with this SDK unchanged.
+Hosted AI models have finite lifetimes. Providers publish deprecation schedules and retire model versions on fixed dates, and several widely used hosted models are being retired in early 2027. Every affected workload has to move to a replacement. Months later, a reviewer will ask which model produced a given decision, when the model changed, and whether the replacement was validated before it went live. Deployment logs answer part of that, but they are written and stored by the party being reviewed.
 
-- Model transition helper in the Python and TypeScript SDKs (AI-DECOM.1 + AI-RECOMM.1, shared cycle ID; record-only, no traffic routing or blocking)
-- 4 new cross-language fingerprint vectors for model transitions (98 total)
-- UCT Registry sync: AI-TASK.1 and NHI-EXPIRE.1 registered; AI-TOOL.1 factor definitions corrected to match what the SDKs record
-- AIUC-1 added to the public crosswalk registry
-- 304 procedures and 194 frameworks in the public registry, 11 SDK languages
-- Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html)
+v8.7.0 adds a model transition helper to the Python and TypeScript SDKs. It records a model replacement as two linked anchors that share one cycle ID: AI-DECOM.1 for the model taken out of service and AI-RECOMM.1 for its replacement. It is a record-only call. It does not route, intercept, or block traffic, and an incomplete migration or validation is recorded as it happened. The helper is not part of this package; this package verifies the anchors it produces.
+
+| Anchor | factor_a | factor_b | factor_c |
+|--------|----------|----------|----------|
+| AI-DECOM.1 (model taken out of service) | Dependencies mapped (call sites, workflows) | Dependencies resolved | Disposal method: 0 archived, 1 destroyed, 2 isolated, 3 transferred |
+| AI-RECOMM.1 (replacement) | Validation checks required | Checks passed | Validation type: 0 full validation, 1 shadow mode, 2 limited scope |
+
+**Why this matters for Swift:** Apps on iOS and macOS that fall back to hosted models are affected by the same retirement dates as server workloads. The transition is recorded where the model is swapped, in a Python or TypeScript service, and the app or its companion tooling can verify it by recomputing the fingerprint from the anchor's fields with `SWT3.mintFingerprint()`. No package API changes. The fingerprint formula is unchanged, so these anchors verify the same way as every other SWT3 anchor.
+
+```swift
+import SWT3
+
+// Test vector 97: AI-RECOMM.1, replacement validated in shadow mode (8 of 8 checks)
+let fp = SWT3.mintFingerprint(tenant: "ENCLAVE_PROD", procedure: "AI-RECOMM.1",
+                              factorA: 8, factorB: 8, factorC: 1, timestampMs: 1774800025000)
+// fp == "10b37035d4ce"
+```
+
+**Registry sync: the public definitions now match what the SDKs record.** AI-TASK.1 (Task Outcome Attestation) and NHI-EXPIRE.1 (Credential Expiration Attestation) are now registered in the UCT Registry. The AI-TOOL.1 factor definitions in the registry were corrected to match what the Python SDK, TypeScript SDK, and MCP middleware actually record: the call was witnessed, its latency in milliseconds, and its outcome. An auditor who looks up a procedure in the registry now reads the same factors the evidence was recorded against. No fingerprint changes; existing anchors are unaffected.
+
+**AIUC-1 crosswalk.** AIUC-1, a certification standard for AI agent security, safety, and reliability, is now in the public crosswalk registry. Its change accountability control (E004) maps to both transition anchors, and its pre-deployment testing control (C002) maps to AI-RECOMM.1. See the [AIUC-1 crosswalk](https://sovereign.tenova.io/guides/aiuc-1-crosswalk.html).
+
+Also in this release: 4 new cross-language fingerprint vectors for model transitions (98 total), 304 procedures and 194 frameworks in the public registry, 11 SDK languages. Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html).
 
 ---
 

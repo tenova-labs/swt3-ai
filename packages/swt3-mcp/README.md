@@ -12,11 +12,24 @@ SWT3 (Sovereign Witness Traceability) works by hashing your AI's inputs and outp
 
 ## v8.7.0 -- Model Continuity + Registry Sync
 
+Hosted AI models have finite lifetimes. Providers publish deprecation schedules and retire model versions on fixed dates, and several widely used hosted models are being retired in early 2027. Every affected workload has to move to a replacement. Months later, a reviewer will ask which model produced a given decision, when the model changed, and whether the replacement was validated before it went live. Deployment logs answer part of that, but they are written and stored by the party being reviewed.
+
+v8.7.0 adds a model transition helper to the Python and TypeScript SDKs. It records a model replacement as two linked anchors that share one cycle ID: AI-DECOM.1 for the model taken out of service and AI-RECOMM.1 for its replacement. It is a record-only call. It does not route, intercept, or block traffic, and an incomplete migration or validation is recorded as it happened. The helper is not yet exposed as an MCP tool. Its anchors use the locked fingerprint formula and verify with `verify_anchor` like any other anchor.
+
 ### Why This Matters for MCP
 
-Providers retire hosted models on fixed dates, and reviewers later ask which model produced a decision, when it changed, and whether the replacement was validated. v8.7.0 adds a model transition helper to the Python and TypeScript SDKs that records a model replacement as linked AI-DECOM.1 and AI-RECOMM.1 anchors sharing one cycle ID. The helper is not yet exposed as an MCP tool; anchors it produces use the locked fingerprint formula and verify with `verify_anchor` like any other anchor.
+**Tool-call evidence now matches its public definition.** The MCP middleware records each witnessed tool call as an AI-TOOL.1 anchor with three factors: the call was witnessed, its latency in milliseconds, and its outcome. The UCT Registry previously described different factors for AI-TOOL.1. It now matches what this server records, so an auditor who checks a tool-call anchor against the registry reads the same definition the anchor was recorded under. No fingerprint or verdict change; existing anchors are unaffected.
 
-**Registry and crosswalk.** AI-TASK.1 and NHI-EXPIRE.1 are now registered in the UCT Registry, and the AI-TOOL.1 factor definitions in the registry were corrected to match what the SDKs and MCP middleware record. AIUC-1, a certification standard for AI agents, is added to the public crosswalk registry; see the [AIUC-1 crosswalk](https://sovereign.tenova.io/guides/aiuc-1-crosswalk.html).
+**Procedure discovery reflects the full registry.** `list_procedures` reads the public UCT Registry, which now includes AI-TASK.1 (Task Outcome Attestation) and NHI-EXPIRE.1 (Credential Expiration Attestation). NHI-EXPIRE.1 is the procedure this server already records through `witness_nhi_expiration`, so agents can now look up its registered definition as well as record it. The SDK procedure catalogs are aligned with the registry, with parity tests that fail if they drift.
+
+**Model transitions are verifiable from any agent.** When an agent is asked which model produced a decision, or whether a replacement was validated, it can verify the AI-DECOM.1 and AI-RECOMM.1 anchors with `verify_anchor`, the same way it verifies inference and tool-call anchors.
+
+| Anchor | factor_a | factor_b | factor_c |
+|--------|----------|----------|----------|
+| AI-DECOM.1 (model taken out of service) | Dependencies mapped (call sites, workflows) | Dependencies resolved | Disposal method: 0 archived, 1 destroyed, 2 isolated, 3 transferred |
+| AI-RECOMM.1 (replacement) | Validation checks required | Checks passed | Validation type: 0 full validation, 1 shadow mode, 2 limited scope |
+
+**AIUC-1 crosswalk.** AIUC-1, a certification standard for AI agent security, safety, and reliability, is now in the public crosswalk registry. Its change accountability control (E004) maps to both transition anchors, and its pre-deployment testing control (C002) maps to AI-RECOMM.1. `resolve_crosswalk` uses the crosswalk data bundled with `@tenova/swt3-ai`, which will include AIUC-1 in a later release; until then, see the [AIUC-1 crosswalk](https://sovereign.tenova.io/guides/aiuc-1-crosswalk.html).
 
 - 4 new cross-language fingerprint vectors for model transitions (98 total)
 - 304 procedures and 194 frameworks in the public registry, 11 SDK languages
