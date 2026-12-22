@@ -103,7 +103,7 @@ Both procedures are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidel
 ```python
 from swt3_ai import Witness
 
-witness = Witness(endpoint="...", api_key="...", tenant_id="PROD")
+witness = Witness(endpoint="https://your-instance.example.com/api/v1/witness", api_key="axm_your_key", tenant_id="PROD")
 
 # Adverse action: prove the model met the threshold
 witness.witness_adverse_action(
@@ -143,7 +143,7 @@ from swt3_ai import Witness
 from swt3_ai.adapters.fireworks import wrap_fireworks
 from swt3_ai.adapters.tgi import wrap_tgi
 
-witness = Witness(endpoint="...", api_key="...", tenant_id="PROD")
+witness = Witness(endpoint="https://your-instance.example.com/api/v1/witness", api_key="axm_your_key", tenant_id="PROD")
 
 # Fireworks AI: auto-detected via witness.wrap()
 client = witness.wrap(OpenAI(
@@ -204,7 +204,7 @@ And AI inference is moving off-planet. Low-earth orbit constellations now number
 ```python
 from swt3_ai import Witness
 
-witness = Witness(endpoint="...", api_key="...", tenant_id="PROD")
+witness = Witness(endpoint="https://your-instance.example.com/api/v1/witness", api_key="axm_your_key", tenant_id="PROD")
 
 # Diagnostic accountability: bind AI output to clinician
 witness.witness_diagnostic_accountability(
@@ -295,7 +295,7 @@ And 60% of training data is now synthetic (Gartner 2026). `witness_synthetic_dat
 ```python
 from swt3_ai import Witness
 
-witness = Witness(endpoint="...", api_key="...", tenant_id="PROD")
+witness = Witness(endpoint="https://your-instance.example.com/api/v1/witness", api_key="axm_your_key", tenant_id="PROD")
 
 # Confidential computing: prove the enclave was sealed
 witness.witness_tee_attestation(
@@ -357,7 +357,7 @@ Two new adapters join the 35 existing ones. Both are thin wrappers over the Open
 import openai
 from swt3_ai import Witness
 
-witness = Witness(endpoint="...", api_key="...", tenant_id="PROD")
+witness = Witness(endpoint="https://your-instance.example.com/api/v1/witness", api_key="axm_your_key", tenant_id="PROD")
 client = openai.OpenAI(base_url="https://api.openrouter.ai/v1", api_key="sk-or-...")
 witnessed = witness.wrap(client)  # auto-detects OpenRouter, provider="openrouter"
 ```

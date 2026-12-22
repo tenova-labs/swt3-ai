@@ -106,7 +106,7 @@ Both procedures are crosswalked to SR 11-7, SR 26-2, CFPB-2026-03, MAS AI Guidel
 ```typescript
 import { Witness } from "@tenova/swt3-ai";
 
-const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+const witness = new Witness({ endpoint: "https://your-instance.example.com/api/v1/witness", apiKey: "axm_your_key", tenantId: "PROD" });
 
 // Adverse action: prove the model met the threshold
 witness.witnessAdverseAction({
@@ -146,7 +146,7 @@ witness.witnessExecutionGate({
 import OpenAI from "openai";
 import { Witness } from "@tenova/swt3-ai";
 
-const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+const witness = new Witness({ endpoint: "https://your-instance.example.com/api/v1/witness", apiKey: "axm_your_key", tenantId: "PROD" });
 
 // Fireworks AI: auto-detected via witness.wrap()
 const fw = witness.wrap(new OpenAI({
@@ -218,7 +218,7 @@ And AI inference is moving off-planet. Low-earth orbit constellations now number
 ```typescript
 import { Witness } from "@tenova/swt3-ai";
 
-const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+const witness = new Witness({ endpoint: "https://your-instance.example.com/api/v1/witness", apiKey: "axm_your_key", tenantId: "PROD" });
 
 // Diagnostic accountability: bind AI output to clinician
 witness.witnessDiagnosticAccountability({
@@ -305,7 +305,7 @@ Model routing is an ungoverned decision layer. IBM reports 1,600 agents per ente
 ```typescript
 import { Witness } from "@tenova/swt3-ai";
 
-const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+const witness = new Witness({ endpoint: "https://your-instance.example.com/api/v1/witness", apiKey: "axm_your_key", tenantId: "PROD" });
 
 // Confidential computing: prove the enclave was sealed
 witness.witnessTeeAttestation({
@@ -363,7 +363,7 @@ Two new adapters join the 35 existing ones. Both are thin wrappers over the Open
 import OpenAI from "openai";
 import { Witness } from "@tenova/swt3-ai";
 
-const witness = new Witness({ endpoint: "...", apiKey: "...", tenantId: "PROD" });
+const witness = new Witness({ endpoint: "https://your-instance.example.com/api/v1/witness", apiKey: "axm_your_key", tenantId: "PROD" });
 const client = new OpenAI({ baseURL: "https://api.openrouter.ai/v1", apiKey: "sk-or-..." });
 const witnessed = witness.wrap(client); // auto-detects OpenRouter, provider="openrouter"
 ```
