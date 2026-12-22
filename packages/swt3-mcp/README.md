@@ -39,6 +39,7 @@ v8.7.0 adds a model transition helper to the Python and TypeScript SDKs. It reco
 
 - **Clean installs work again.** Versions 0.6.0 through 8.6.0 were published with a dependency on a local path (`file:../swt3-ai-ts`) instead of a registry version, so `npx @tenova/swt3-mcp` and other fresh installs failed at startup with `Cannot find package '@tenova/swt3-ai'`. 8.7.0 depends on `@tenova/swt3-ai` `^8.7.0` from npm, and the package now refuses to publish with a local dependency path.
 - **Server version:** `serverInfo.version` reported 0.7.9. It now reports the installed package version.
+- **Shutdown:** the stdio server ignored SIGTERM and Ctrl+C (since 0.5.2); it only exited when the client closed stdin. It now stops background work and exits on either signal. The HTTP server no longer adds signal listeners on every request.
 - **Upgrade:** run `npx @tenova/swt3-mcp@8.7.0`, or update the version in your MCP client configuration.
 
 ---
