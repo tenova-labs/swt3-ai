@@ -579,6 +579,17 @@ COST_SOURCE_CODES: Dict[str, int] = {
 
 
 @dataclass
+class ModelTransitionReceipt:
+    """Receipt returned by witness_model_transition() (AI-DECOM.1 + AI-RECOMM.1)."""
+
+    cycle_id: str
+    from_model: str
+    to_model: str
+    decommission: "WitnessPayload"
+    recommission: "WitnessPayload"
+
+
+@dataclass
 class TaskReceipt:
     """Receipt returned after a task is finalized (AI-TASK.1)."""
 

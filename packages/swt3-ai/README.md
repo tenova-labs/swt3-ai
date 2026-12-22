@@ -1295,6 +1295,31 @@ chain = witness.resume_lifecycle("AI-EMRG.1", "LC-7a38936db8ecec94", "2e16e2fe92
 chain.checkpoint(fa=1.0, fb=0.9, fc=0.0)  # continues from where it left off
 ```
 
+### Model Transitions
+
+When a model provider retires a model, or you replace one for cost, performance, or an upgrade, reviewers ask three questions: which model produced a given decision, when it changed, and whether the replacement was validated before it went live. `witness_model_transition()` records the answer as two linked anchors: AI-DECOM.1 for the model taken out of service and AI-RECOMM.1 for the replacement, sharing one cycle ID.
+
+This is a record-only call. You switch models in your own code, then report what happened. The SDK does not route, intercept, or block any traffic.
+
+```python
+receipt = witness.witness_model_transition(
+    "model-a-2025",               # model taken out of service
+    "model-b-2026",               # replacement
+    dependencies_mapped=12,       # call sites or workflows that used the old model
+    dependencies_resolved=12,     # of those, how many were migrated
+    checks_required=8,            # validation checks required before cutover
+    checks_passed=8,              # checks that passed
+    validation_mode="shadow_mode",   # full_validation | shadow_mode | limited_scope
+    reason="provider_retirement",    # provider_retirement | upgrade | cost | performance | other
+)
+print(receipt.cycle_id)           # shared by receipt.decommission and receipt.recommission
+```
+
+- An incomplete migration or validation is recorded as-is, so the evidence reflects what actually happened.
+- Inside a `with witness.chain(...)` block, the transition joins that chain's cycle ID.
+- Both anchors are always recorded together, even when probabilistic sampling is enabled.
+- Model names and the reason are included at clearing levels 0 and 1 only; levels 2 and 3 carry counts only.
+
 ### Emergency Override Witnessing (AI-EMRG.1)
 
 When a human overrides an AI system -- kills a valve controller, disables a fraud model, intervenes in a decision pipeline -- there is no standard way to produce cryptographic evidence of who authorized it, what fallback state was activated, and when control was restored. Now there is.

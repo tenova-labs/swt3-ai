@@ -720,6 +720,15 @@ export const COST_SOURCE_CODES: Record<string, number> = {
 };
 
 /** Receipt returned after a task is finalized (AI-TASK.1). */
+/** Receipt returned by witnessModelTransition() (AI-DECOM.1 + AI-RECOMM.1). */
+export interface ModelTransitionReceipt {
+  cycleId: string;
+  fromModel: string;
+  toModel: string;
+  decommission: WitnessPayload;
+  recommission: WitnessPayload;
+}
+
 export interface TaskReceipt {
   taskId: string;
   merkleRoot: string;

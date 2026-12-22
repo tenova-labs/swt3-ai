@@ -62,6 +62,7 @@ from .witness import (OVERRIDE_TRIGGER_CODES, AUTHORIZATION_LEVEL_CODES, FALLBAC
     DESIGN_DOMAIN_CODES, SIMULATION_TYPE_CODES, APPROVAL_TYPE_CODES,
     MATERIAL_STANDARD_CODES, CHAIN_STATUS_CODES, RELEASE_TYPE_CODES,
     REACHABILITY_METHOD_CODES, DISPOSAL_METHOD_CODES, RECOMMISSION_TYPE_CODES, LOCK_SCOPE_CODES,
+    MODEL_TRANSITION_REASONS,
     NHI_LIFECYCLE_EVENT_CODES, NHI_ROTATION_REASON_CODES, NHI_REVOCATION_REASON_CODES,
     HBOM_LIFECYCLE_EVENT_CODES, HBOM_WATER_SOURCE_CODES,
     DPP_CHARGE_EVENT_CODES, DPP_DEGRADATION_TYPE_CODES, DPP_DISPOSITION_CODES,
@@ -84,6 +85,7 @@ from .profile import (
 from .chain import build_lookup, walk_chain, verify_chain_integrity
 from .task import TaskBuilder
 from .types import TaskReceipt, TASK_TYPE_CODES, TASK_OUTCOME_CODES, COST_SOURCE_CODES
+from .types import ModelTransitionReceipt
 from .crosswalk import (
     resolve, resolve_framework, frameworks as crosswalk_frameworks,
     procedures as crosswalk_procedures, crosswalk_version,
@@ -214,6 +216,8 @@ __all__ = [
     "REACHABILITY_METHOD_CODES",
     "DISPOSAL_METHOD_CODES",
     "RECOMMISSION_TYPE_CODES",
+    "MODEL_TRANSITION_REASONS",
+    "ModelTransitionReceipt",
     "LOCK_SCOPE_CODES",
     "validate_governance_graph",
     "LifecycleChain",

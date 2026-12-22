@@ -60,7 +60,7 @@ import type {
 } from "./types.js";
 import { QUANTIZATION_CODES, POLICY_CATEGORIES, BINDING_METHODS, APPROVAL_STATUS, PII_EVENT_TYPES, CONTENT_TYPE_CODES, BASELINE_MODE_CODES, LICENSE_TYPE_CODES, SBOM_FORMAT_CODES, REDTEAM_CATEGORY_CODES, CONSENT_BASIS_CODES, DRIFT_TYPE_CODES, LOG_FORMAT_CODES, INCIDENT_SEVERITY_CODES, INCIDENT_TYPE_CODES, BENCHMARK_TYPE_CODES, PERTURBATION_TYPE_CODES, CYBER_FRAMEWORK_CODES, DISCLOSURE_TYPE_CODES, RECIPIENT_TYPE_CODES, DETECTION_METHOD_CODES, PROCESSING_TYPE_CODES, DECISION_TYPE_CODES, CLASSIFICATION_CODES, REPORTING_STATUS_CODES, SUPPLY_RISK_CODES, PMM_TYPE_CODES, LIFECYCLE_STAGE_CODES, METAGOV_SCOPE_CODES, METAGOV_PERMISSION_CODES, METAGOV_OVERRIDE_REASON_CODES, METAGOV_REVIEW_STATUS_CODES, METAGOV_DIVERGENCE_CODES, METAGOV_PURITY_TIERS, DESIGN_DOMAIN_CODES, SIMULATION_TYPE_CODES, APPROVAL_TYPE_CODES, MATERIAL_STANDARD_CODES, CHAIN_STATUS_CODES, RELEASE_TYPE_CODES, SAFETY_CLASSIFICATION_CODES, NHI_LIFECYCLE_EVENT_CODES, NHI_ROTATION_REASON_CODES, NHI_REVOCATION_REASON_CODES, HBOM_LIFECYCLE_EVENT_CODES, HBOM_WATER_SOURCE_CODES, DPP_CHARGE_EVENT_CODES, DPP_DEGRADATION_TYPE_CODES, DPP_DISPOSITION_CODES, ADR_EVENT_PHASE_CODES, ADR_BASELINE_METHOD_CODES, ADR_CREDIT_TYPE_CODES, ADR_SIGNAL_TYPE_CODES, DISTILLATION_TYPE_CODES, TOS_COMPLIANCE_CODES, DISTILLATION_LINK_TYPES, ELICITATION_TYPE_CODES, ELICITATION_CONSENT_CODES, SCOPE_VIOLATION_CODES, ELICITATION_DETECTION_METHODS, ORBITAL_REGIME_CODES, COMM_STATE_CODES, INDEPENDENCE_LEVEL_CODES, CLOCK_EVENT_CODES, REGULATORY_CLOCK_TARGETS, GROUND_TRUTH_MATCH_CODES, CONTRAINDICATION_CODES } from "./types.js";
 import { loadConfig as loadConfigFromFile, loadFullConfig, validatePolicy } from "./config.js";
-import type { TrustMeshConfig, HardwareConfig, DensityPolicyConfig, McpPolicyConfig, MerkleConfig, ChainRule, ChainPolicyViolation, RuntimeProfileConfig } from "./types.js";
+import type { TrustMeshConfig, HardwareConfig, DensityPolicyConfig, McpPolicyConfig, MerkleConfig, ChainRule, ChainPolicyViolation, RuntimeProfileConfig, ModelTransitionReceipt } from "./types.js";
 import { MerkleAccumulator } from "./merkle.js";
 
 // ── Lifecycle Chain Stages (v6.0) ────────────────────────────────────
@@ -82,6 +82,7 @@ export const DRIFT_RESPONSE_CODES: Record<string, number> = { notification_only:
 export const REACHABILITY_METHOD_CODES: Record<string, number> = { manual: 0, automated: 1, vendor_attested: 2 };
 export const DISPOSAL_METHOD_CODES: Record<string, number> = { archived: 0, destroyed: 1, isolated: 2, transferred: 3 };
 export const RECOMMISSION_TYPE_CODES: Record<string, number> = { full_validation: 0, shadow_mode: 1, limited_scope: 2 };
+export const MODEL_TRANSITION_REASONS = ["provider_retirement", "upgrade", "cost", "performance", "other"] as const;
 export const LOCK_SCOPE_CODES: Record<string, number> = { weights_only: 0, config_and_params: 1, full_stack: 2 };
 
 // ── Confidential Compute / Routing / Payment / Synthetic Data Codes (v8.4.0) ──
@@ -7852,6 +7853,20 @@ export class Witness {
     decommissionReason?: string;
     dataDisposition?: string;
   }): WitnessPayload {
+    const payload = this._buildDecommissionPayload(options);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  /** Mint and sign an AI-DECOM.1 payload without enqueuing it. */
+  private _buildDecommissionPayload(options: {
+    dependenciesMapped: number;
+    dependenciesResolved: number;
+    disposalMethod?: string;
+    systemId?: string;
+    decommissionReason?: string;
+    dataDisposition?: string;
+  }): WitnessPayload {
     const fa = options.dependenciesMapped;
     const fb = options.dependenciesResolved;
     const fc = DISPOSAL_METHOD_CODES[options.disposalMethod ?? "archived"] ?? 0;
@@ -7876,11 +7891,24 @@ export class Witness {
       payload.ai_context = ctx;
     }
     this._applyOperationalMetadata(payload, policyHash);
-    this._enqueueSampled(payload);
     return payload;
   }
 
   witnessRecommission(options: {
+    checksRequired: number;
+    checksPassed: number;
+    recommissionType?: string;
+    systemId?: string;
+    incidentRef?: string;
+    outageDurationHours?: number;
+  }): WitnessPayload {
+    const payload = this._buildRecommissionPayload(options);
+    this._enqueueSampled(payload);
+    return payload;
+  }
+
+  /** Mint and sign an AI-RECOMM.1 payload without enqueuing it. */
+  private _buildRecommissionPayload(options: {
     checksRequired: number;
     checksPassed: number;
     recommissionType?: string;
@@ -7912,8 +7940,98 @@ export class Witness {
       payload.ai_context = ctx;
     }
     this._applyOperationalMetadata(payload, policyHash);
-    this._enqueueSampled(payload);
     return payload;
+  }
+
+  /**
+   * Witness a model replacement as linked AI-DECOM.1 + AI-RECOMM.1 anchors.
+   *
+   * Records that one model was taken out of service and its replacement was
+   * validated and put into service. This is a record-only call: the caller
+   * switches models in its own code and reports the counts here. Nothing is
+   * routed, intercepted, or blocked.
+   *
+   * Both anchors share one lifecycle cycleId. If called inside an open
+   * `witness.chain(...)` callback, the transition joins that chain. Both
+   * anchors are always enqueued together (they bypass probabilistic sampling)
+   * so the pair is never split.
+   *
+   * An incomplete migration (resolved < mapped) or incomplete validation
+   * (passed < required) is recorded as-is; the anchor reflects the facts.
+   *
+   * @throws Error if validationMode or reason is not a recognized value.
+   */
+  witnessModelTransition(options: {
+    fromModel: string;
+    toModel: string;
+    dependenciesMapped: number;
+    dependenciesResolved: number;
+    checksRequired: number;
+    checksPassed: number;
+    /** full_validation (default), shadow_mode, or limited_scope. */
+    validationMode?: string;
+    /** provider_retirement (default), upgrade, cost, performance, or other. */
+    reason?: string;
+    cycleId?: string;
+  }): ModelTransitionReceipt {
+    const validationMode = options.validationMode ?? "full_validation";
+    const reason = options.reason ?? "provider_retirement";
+    if (!(validationMode in RECOMMISSION_TYPE_CODES)) {
+      throw new Error(
+        `validationMode must be one of ${Object.keys(RECOMMISSION_TYPE_CODES).sort().join(", ")}, got "${validationMode}"`,
+      );
+    }
+    if (!(MODEL_TRANSITION_REASONS as readonly string[]).includes(reason)) {
+      throw new Error(`reason must be one of ${MODEL_TRANSITION_REASONS.join(", ")}, got "${reason}"`);
+    }
+    const previousCycleId = this.config.cycleId;
+    const cycleId = options.cycleId
+      ?? previousCycleId
+      ?? `CHAIN-${randomUUID().replace(/-/g, "").slice(0, 16)}`;
+    this.config.cycleId = cycleId;
+    let decommission: WitnessPayload;
+    let recommission: WitnessPayload;
+    try {
+      decommission = this._buildDecommissionPayload({
+        dependenciesMapped: options.dependenciesMapped,
+        dependenciesResolved: options.dependenciesResolved,
+        disposalMethod: "transferred",
+        systemId: options.fromModel,
+        decommissionReason: reason,
+      });
+      recommission = this._buildRecommissionPayload({
+        checksRequired: options.checksRequired,
+        checksPassed: options.checksPassed,
+        recommissionType: validationMode,
+        systemId: options.toModel,
+      });
+    } finally {
+      this.config.cycleId = previousCycleId;
+    }
+    if (this.config.clearingLevel <= 1) {
+      const transition = {
+        from_model: options.fromModel,
+        to_model: options.toModel,
+        reason,
+        validation_mode: validationMode,
+      };
+      for (const p of [decommission, recommission]) {
+        p.ai_context = { ...(p.ai_context ?? {}), ...transition };
+      }
+    }
+    // Enqueue the pair together, bypassing sampling.
+    this.buffer.enqueueMany([decommission, recommission]);
+    if (this._densityEnforcer) {
+      this._densityEnforcer.recordAnchor("AI-DECOM.1");
+      this._densityEnforcer.recordAnchor("AI-RECOMM.1");
+    }
+    return {
+      cycleId,
+      fromModel: options.fromModel,
+      toModel: options.toModel,
+      decommission,
+      recommission,
+    };
   }
 
   witnessParameterFreeze(options: {

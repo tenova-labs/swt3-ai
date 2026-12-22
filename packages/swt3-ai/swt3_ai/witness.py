@@ -33,7 +33,7 @@ from typing import Any, Callable, Dict, List, Optional, TypeVar
 from .types import (
     WitnessConfig, WitnessPayload, WitnessReceipt, InferenceRecord,
     RagChunk, ModelWeightInfo, AdapterInfo, SkillInfo, MemorySource,
-    McpPolicyConfig, ChainPolicyViolation,
+    McpPolicyConfig, ChainPolicyViolation, ModelTransitionReceipt,
 )
 from .buffer import WitnessBuffer
 from .clearing import extract_payloads, extract_revocation_payload, extract_chain_trust_degradation_payload, REVOCATION_REASONS, _apply_operational_metadata
@@ -256,6 +256,7 @@ DRIFT_RESPONSE_CODES: Dict[str, int] = {"notification_only": 0, "increased_monit
 REACHABILITY_METHOD_CODES: Dict[str, int] = {"manual": 0, "automated": 1, "vendor_attested": 2}
 DISPOSAL_METHOD_CODES: Dict[str, int] = {"archived": 0, "destroyed": 1, "isolated": 2, "transferred": 3}
 RECOMMISSION_TYPE_CODES: Dict[str, int] = {"full_validation": 0, "shadow_mode": 1, "limited_scope": 2}
+MODEL_TRANSITION_REASONS = ("provider_retirement", "upgrade", "cost", "performance", "other")
 LOCK_SCOPE_CODES: Dict[str, int] = {"weights_only": 0, "config_and_params": 1, "full_stack": 2}
 
 # ── Confidential Compute / Routing / Payment / Synthetic Data Codes (v8.4.0) ──
@@ -7054,6 +7055,25 @@ class Witness:
         Returns:
             WitnessPayload for the AI-DECOM.1 anchor.
         """
+        payload = self._build_decommission_payload(
+            dependencies_mapped, dependencies_resolved, disposal_method,
+            system_id=system_id, decommission_reason=decommission_reason,
+            data_disposition=data_disposition,
+        )
+        self._enqueue_sampled(payload)
+        return payload
+
+    def _build_decommission_payload(
+        self,
+        dependencies_mapped: int,
+        dependencies_resolved: int,
+        disposal_method: str = "archived",
+        *,
+        system_id: Optional[str] = None,
+        decommission_reason: Optional[str] = None,
+        data_disposition: Optional[str] = None,
+    ) -> "WitnessPayload":
+        """Mint and sign an AI-DECOM.1 payload without enqueuing it."""
         fa = float(dependencies_mapped)
         fb = float(dependencies_resolved)
         fc = float(DISPOSAL_METHOD_CODES.get(disposal_method, 0))
@@ -7069,7 +7089,6 @@ class Witness:
             if data_disposition:
                 ctx["data_disposition"] = data_disposition
             payload.ai_context = ctx
-        self._enqueue_sampled(payload)
         return payload
 
     def witness_recommission(
@@ -7102,6 +7121,25 @@ class Witness:
         Returns:
             WitnessPayload for the AI-RECOMM.1 anchor.
         """
+        payload = self._build_recommission_payload(
+            checks_required, checks_passed, recommission_type,
+            system_id=system_id, incident_ref=incident_ref,
+            outage_duration_hours=outage_duration_hours,
+        )
+        self._enqueue_sampled(payload)
+        return payload
+
+    def _build_recommission_payload(
+        self,
+        checks_required: int,
+        checks_passed: int,
+        recommission_type: str = "full_validation",
+        *,
+        system_id: Optional[str] = None,
+        incident_ref: Optional[str] = None,
+        outage_duration_hours: Optional[float] = None,
+    ) -> "WitnessPayload":
+        """Mint and sign an AI-RECOMM.1 payload without enqueuing it."""
         fa = float(checks_required)
         fb = float(checks_passed)
         fc = float(RECOMMISSION_TYPE_CODES.get(recommission_type, 0))
@@ -7117,8 +7155,98 @@ class Witness:
             if outage_duration_hours is not None:
                 ctx["outage_duration_hours"] = outage_duration_hours
             payload.ai_context = ctx
-        self._enqueue_sampled(payload)
         return payload
+
+    def witness_model_transition(
+        self,
+        from_model: str,
+        to_model: str,
+        *,
+        dependencies_mapped: int,
+        dependencies_resolved: int,
+        checks_required: int,
+        checks_passed: int,
+        validation_mode: str = "full_validation",
+        reason: str = "provider_retirement",
+        cycle_id: Optional[str] = None,
+    ) -> "ModelTransitionReceipt":
+        """Witness a model replacement as linked AI-DECOM.1 + AI-RECOMM.1 anchors.
+
+        Records that one model was taken out of service and its replacement
+        was validated and put into service. This is a record-only call: the
+        caller switches models in its own code and reports the counts here.
+        Nothing is routed, intercepted, or blocked.
+
+        Both anchors share one lifecycle cycle_id. If called inside an open
+        ``witness.chain(...)`` block, the transition joins that chain. Both
+        anchors are always enqueued together (they bypass probabilistic
+        sampling) so the pair is never split.
+
+        An incomplete migration (resolved < mapped) or incomplete validation
+        (passed < required) is recorded as-is; the anchor reflects the facts.
+
+        Args:
+            from_model: Identifier of the model being retired.
+            to_model: Identifier of the replacement model.
+            dependencies_mapped: Call sites or workflows that used from_model.
+            dependencies_resolved: Of those, how many were migrated.
+            checks_required: Validation checks required before cutover.
+            checks_passed: Validation checks that passed.
+            validation_mode: full_validation, shadow_mode, or limited_scope.
+            reason: provider_retirement, upgrade, cost, performance, or other.
+            cycle_id: Optional cycle ID to link the two anchors.
+
+        Returns:
+            ModelTransitionReceipt with both payloads and the shared cycle_id.
+
+        Raises:
+            ValueError: If validation_mode or reason is not a recognized value.
+        """
+        if validation_mode not in RECOMMISSION_TYPE_CODES:
+            raise ValueError(
+                f"validation_mode must be one of {sorted(RECOMMISSION_TYPE_CODES)}, "
+                f"got {validation_mode!r}"
+            )
+        if reason not in MODEL_TRANSITION_REASONS:
+            raise ValueError(
+                f"reason must be one of {list(MODEL_TRANSITION_REASONS)}, got {reason!r}"
+            )
+        previous_cycle_id = self._config.cycle_id
+        cid = cycle_id or previous_cycle_id or f"CHAIN-{os.urandom(8).hex()}"
+        self._config.cycle_id = cid
+        try:
+            decom = self._build_decommission_payload(
+                dependencies_mapped, dependencies_resolved, "transferred",
+                system_id=from_model, decommission_reason=reason,
+            )
+            recomm = self._build_recommission_payload(
+                checks_required, checks_passed, validation_mode,
+                system_id=to_model,
+            )
+        finally:
+            self._config.cycle_id = previous_cycle_id
+        if self._config.clearing_level <= 1:
+            transition = {
+                "from_model": from_model,
+                "to_model": to_model,
+                "reason": reason,
+                "validation_mode": validation_mode,
+            }
+            for p in (decom, recomm):
+                p.ai_context = {**(p.ai_context or {}), **transition}
+        # Enqueue the pair together, bypassing sampling.
+        self._buffer.enqueue_many([decom, recomm])
+        de = getattr(self, "_density_enforcer", None)
+        if de is not None:
+            de.record_anchor("AI-DECOM.1")
+            de.record_anchor("AI-RECOMM.1")
+        return ModelTransitionReceipt(
+            cycle_id=cid,
+            from_model=from_model,
+            to_model=to_model,
+            decommission=decom,
+            recommission=recomm,
+        )
 
     def witness_parameter_freeze(
         self,

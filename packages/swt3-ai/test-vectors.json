@@ -1131,6 +1131,54 @@
       "fingerprint_timestamp_ms": 1774800022000,
       "clearing_level": 1,
       "expected_fingerprint": "96efb5349181"
+    },
+    {
+      "id": 95,
+      "description": "AI-DECOM.1 Model Transition - retired model fully migrated, transferred (12 == 12)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-DECOM.1",
+      "factor_a": 12,
+      "factor_b": 12,
+      "factor_c": 3,
+      "fingerprint_timestamp_ms": 1774800023000,
+      "clearing_level": 1,
+      "expected_fingerprint": "c11eea5a0803"
+    },
+    {
+      "id": 96,
+      "description": "AI-DECOM.1 Model Transition - incomplete migration FAIL, transferred (9 < 12)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-DECOM.1",
+      "factor_a": 12,
+      "factor_b": 9,
+      "factor_c": 3,
+      "fingerprint_timestamp_ms": 1774800024000,
+      "clearing_level": 1,
+      "expected_fingerprint": "da70f00c25a8"
+    },
+    {
+      "id": 97,
+      "description": "AI-RECOMM.1 Model Transition - replacement validated in shadow_mode PASS (8 == 8)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-RECOMM.1",
+      "factor_a": 8,
+      "factor_b": 8,
+      "factor_c": 1,
+      "fingerprint_timestamp_ms": 1774800025000,
+      "clearing_level": 1,
+      "expected_fingerprint": "10b37035d4ce"
+    },
+    {
+      "id": 98,
+      "description": "AI-RECOMM.1 Model Transition - limited_scope validation FAIL (5 < 8)",
+      "tenant_id": "ENCLAVE_PROD",
+      "procedure_id": "AI-RECOMM.1",
+      "factor_a": 8,
+      "factor_b": 5,
+      "factor_c": 2,
+      "fingerprint_timestamp_ms": 1774800026000,
+      "clearing_level": 1,
+      "expected_fingerprint": "50f6f9877de3"
     }
   ],
   "signing_vectors": [
