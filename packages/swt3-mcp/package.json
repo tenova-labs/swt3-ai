@@ -27,7 +27,8 @@
   "scripts": {
     "build": "tsc",
     "test": "node --experimental-vm-modules node_modules/.bin/vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node -e \"const p=require('./package.json');const bad=Object.entries({...p.dependencies,...p.optionalDependencies,...p.peerDependencies}).filter(([,v])=>/^(file|link|workspace|portal):/.test(String(v)));if(bad.length){console.error('Refusing to publish: local dependency specs',bad);process.exit(1)}\""
   },
   "keywords": [
     "mcp",
@@ -69,7 +70,7 @@
   "homepage": "https://swt3.ai",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "@tenova/swt3-ai": "file:../swt3-ai-ts",
+    "@tenova/swt3-ai": "^8.7.0",
     "proxy-addr": "^2.0.8",
     "yaml": "^2.9.0"
   },
