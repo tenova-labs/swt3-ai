@@ -1,10 +1,10 @@
 // ── SWT3 Phase-Gate Enforcement Engine ────────────────────────────
 //
 // Evaluates whether a phase's milestones satisfy gate criteria before
-// the process can advance (Claim 2). Supports overrides, scope
+// the process can advance. Supports overrides, scope
 // amendments, and cross-phase consistency checks.
 //
-// Patent pending. See LICENSE for details.
+// Patent pending.
 
 import { sha256 } from "./fingerprint.js";
 import { computeMilestoneRoot, getTerminalVerdict } from "./milestone-merkle.js";
@@ -17,7 +17,7 @@ import type {
   ConsistencyCheckResult,
 } from "./types.js";
 
-// ── Phase-Gate Check (Claim 2) ────────────────────────────────────
+// ── Phase-Gate Check ────────────────────────────────────
 
 export function checkPhaseGate(
   phase: PhaseDefinition,
@@ -62,7 +62,7 @@ export function checkPhaseGate(
       }
     }
 
-    // Check min attestation count (Claim 2b)
+    // Check min attestation count
     const minCount = opts?.min_attestation_count ?? ms.min_attestation_count;
     const attestationCount = ms.leaves.filter(
       (l) => l.leaf_type === "attestation" || l.leaf_type === "remediation_pass",
@@ -83,7 +83,7 @@ export function checkPhaseGate(
 
   const passed = failingMilestones.length === 0;
 
-  // Create gate attestation leaf (Claim 2c)
+  // Create gate attestation leaf
   const milestoneRoot = computeMilestoneRoot(
     milestones
       .filter((m) => phase.milestone_ids.includes(m.milestone_id))
@@ -108,7 +108,7 @@ export function checkPhaseGate(
   };
 }
 
-// ── Gate Attestation Leaf (Claim 2c) ──────────────────────────────
+// ── Gate Attestation Leaf ──────────────────────────────
 
 export function createGateAttestationLeaf(
   milestoneRoot: string,
@@ -132,7 +132,7 @@ export function createGateAttestationLeaf(
   };
 }
 
-// ── Override Leaf (Claim 2a) ──────────────────────────────────────
+// ── Override Leaf ──────────────────────────────────────
 
 export function createOverrideLeaf(
   procId: string,
@@ -161,7 +161,7 @@ export function createOverrideLeaf(
   };
 }
 
-// ── Scope Amendments (Claim 3) ────────────────────────────────────
+// ── Scope Amendments ────────────────────────────────────
 
 export function applyScopeAmendments(
   milestone: MilestoneDefinition,
@@ -196,7 +196,7 @@ function getEffectiveRequirements(milestone: MilestoneDefinition): string[] {
   ).required_procedures;
 }
 
-// ── Cross-Phase Consistency (Claim 8) ─────────────────────────────
+// ── Cross-Phase Consistency ─────────────────────────────
 
 export function checkCrossPhaseConsistency(
   phases: PhaseDefinition[],
@@ -212,7 +212,7 @@ export function checkCrossPhaseConsistency(
     const prev = sorted[i - 1];
     const curr = sorted[i];
 
-    // Clearing level must be monotonically non-decreasing (Claim 8a)
+    // Clearing level must be monotonically non-decreasing
     if (curr.min_clearing_level < prev.min_clearing_level) {
       violations.push({
         type: "clearing_level_decrease",
@@ -248,7 +248,7 @@ export function checkCrossPhaseConsistency(
     }
   }
 
-  // Check for policy_state leaves at milestone boundaries (Claim 8a)
+  // Check for policy_state leaves at milestone boundaries
   for (const phase of sorted) {
     for (const msId of phase.milestone_ids) {
       const ms = milestoneMap.get(msId);
@@ -270,7 +270,7 @@ export function checkCrossPhaseConsistency(
     }
   }
 
-  // Mint discontinuity attestations for violations (Claim 8c)
+  // Mint discontinuity attestations for violations
   for (const v of violations) {
     const ts = Date.now();
     const fp = sha256(

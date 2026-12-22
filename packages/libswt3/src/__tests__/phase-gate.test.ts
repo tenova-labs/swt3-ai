@@ -1,6 +1,6 @@
 // ── Phase-Gate Test Suite ─────────────────────────────────────────
 //
-// ~30 tests covering phase-gate milestone tree logic.
+// ~30 tests covering phase-gate evaluation.
 // Uses Node.js built-in test runner (zero dependencies).
 
 import { describe, it } from "node:test";
@@ -75,7 +75,7 @@ function makePhase(id: string, milestoneIds: string[], seq: number, overrides?: 
 
 // ── checkPhaseGate Tests (9) ────────────────────────────────────
 
-describe("checkPhaseGate (Claim 2)", () => {
+describe("checkPhaseGate", () => {
   it("all procedures pass = gate open", () => {
     const ms = makeMilestone("MS-1", ["PROC-A", "PROC-B"], [
       makeLeaf({ fingerprint: "fp1", procedure_id: "PROC-A" }),
@@ -160,7 +160,7 @@ describe("checkPhaseGate (Claim 2)", () => {
     assert.equal(result.missing_procedures[0].procedure_id, "PROC-C");
   });
 
-  it("min_attestation_count enforcement (Claim 2b)", () => {
+  it("min_attestation_count enforcement", () => {
     const ms = makeMilestone("MS-1", ["PROC-A"], [
       makeLeaf({ fingerprint: "fp1", procedure_id: "PROC-A" }),
     ], { min_attestation_count: 3 });
@@ -175,7 +175,7 @@ describe("checkPhaseGate (Claim 2)", () => {
 
 // ── createGateAttestationLeaf Tests (4) ──────────────────────────
 
-describe("createGateAttestationLeaf (Claim 2c)", () => {
+describe("createGateAttestationLeaf", () => {
   it("GATE_OPEN for passed=true", () => {
     const leaf = createGateAttestationLeaf("root123", true, 1700000000000);
     assert.equal(leaf.gate_status, "GATE_OPEN");
@@ -202,7 +202,7 @@ describe("createGateAttestationLeaf (Claim 2c)", () => {
 
 // ── applyScopeAmendments Tests (4) ──────────────────────────────
 
-describe("applyScopeAmendments (Claim 3)", () => {
+describe("applyScopeAmendments", () => {
   const base = makeMilestone("MS-1", ["PROC-A", "PROC-B"], []);
 
   it("adds procedures", () => {
@@ -264,7 +264,7 @@ describe("applyScopeAmendments (Claim 3)", () => {
 
 // ── createOverrideLeaf Tests (5) ────────────────────────────────
 
-describe("createOverrideLeaf (Claim 2a)", () => {
+describe("createOverrideLeaf", () => {
   it("creates leaf with override type", () => {
     const leaf = createOverrideLeaf("PROC-A", "admin@example.com", "emergency", ["PROC-B"], "root123", 1700000000000);
     assert.equal(leaf.leaf_type, "override");
@@ -295,7 +295,7 @@ describe("createOverrideLeaf (Claim 2a)", () => {
 
 // ── checkCrossPhaseConsistency Tests (6) ────────────────────────
 
-describe("checkCrossPhaseConsistency (Claim 8)", () => {
+describe("checkCrossPhaseConsistency", () => {
   it("all consistent = passed", () => {
     const phases = [
       makePhase("PH-1", ["MS-1"], 1, { min_clearing_level: 1, required_framework: "NIST" }),
@@ -339,7 +339,7 @@ describe("checkCrossPhaseConsistency (Claim 8)", () => {
     assert.equal(result.passed, true);
   });
 
-  it("mints discontinuity attestation on violation (Claim 8c)", () => {
+  it("mints discontinuity attestation on violation", () => {
     const phases = [
       makePhase("PH-1", [], 1, { min_clearing_level: 3 }),
       makePhase("PH-2", [], 2, { min_clearing_level: 1 }),
@@ -351,9 +351,9 @@ describe("checkCrossPhaseConsistency (Claim 8)", () => {
   });
 });
 
-// ── Construction E2E Test (Claim 18) ────────────────────────────
+// ── Construction E2E Test ────────────────────────────
 
-describe("Construction scenario (Claim 18 + 22)", () => {
+describe("Construction scenario", () => {
   it("end-to-end: create structure, add leaves, check gate, generate and verify proof", () => {
     // Build structure: Building Alpha with 3 phases
     const foundationLeaves = [

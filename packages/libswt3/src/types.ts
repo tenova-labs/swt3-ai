@@ -214,7 +214,7 @@ export interface TrustAssertion {
 
 // ── Hierarchical Milestone Merkle Trees ──────────────────
 
-/** Domain-separated hash prefixes for the 3-tier milestone Merkle tree (Claim 1g). */
+/** Domain-separated hash prefixes for the 3-tier milestone Merkle tree. */
 export const MILESTONE_MERKLE_PREFIXES = {
   MILESTONE_LEAF: "SWT3:MILESTONE_LEAF:",
   MILESTONE_NODE: "SWT3:MILESTONE_NODE:",
@@ -304,14 +304,14 @@ export interface StructureDefinition {
   intermediate_interval_ms: number;
 }
 
-/** Boundary marker between tiers in a multi-tier proof (Claim 6). */
+/** Boundary marker between tiers in a multi-tier proof. */
 export interface TierBoundary {
   from_tier: MilestoneTier;
   to_tier: MilestoneTier;
   transition_hash: string;
 }
 
-/** Multi-tier inclusion proof spanning all 3 tiers (Claim 6). */
+/** Multi-tier inclusion proof spanning all 3 tiers. */
 export interface MultiTierProof {
   fingerprint: string;
   leaf_hash: string;
@@ -325,7 +325,7 @@ export interface MultiTierProof {
   total_steps: number;
 }
 
-/** Result of a phase-gate evaluation (Claim 2). */
+/** Result of a phase-gate evaluation. */
 export interface PhaseGateResult {
   passed: boolean;
   failing_milestones: string[];
@@ -337,7 +337,7 @@ export interface PhaseGateResult {
   gate_attestation: MilestoneLeaf;
 }
 
-/** Scope amendment record (Claim 3). */
+/** Scope amendment record. */
 export interface ScopeAmendment {
   amendment_ref: string;
   procedures_added: string[];
@@ -346,7 +346,7 @@ export interface ScopeAmendment {
   authorized_at_ms: number;
 }
 
-/** Result of cross-phase consistency check (Claim 8). */
+/** Result of cross-phase consistency check. */
 export interface ConsistencyCheckResult {
   passed: boolean;
   clearing_level_monotonic: boolean;

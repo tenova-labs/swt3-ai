@@ -60,7 +60,7 @@ function makeMilestone(overrides: Partial<MilestoneDefinition> & { milestone_id:
 
 // ── Tier Hashing Tests (8) ───────────────────────────────────────
 
-describe("Tier-specific hashing (Claim 1 c/e/f/g)", () => {
+describe("Tier-specific hashing", () => {
   const INPUT = "abc123def456";
 
   it("hashMilestoneLeaf produces 64-char hex", () => {
@@ -147,7 +147,7 @@ describe("ID generation", () => {
 
 // ── computeMilestoneRoot Tests (6) ───────────────────────────────
 
-describe("computeMilestoneRoot (Claim 1)", () => {
+describe("computeMilestoneRoot", () => {
   it("empty leaves returns empty string", () => {
     assert.equal(computeMilestoneRoot([]), "");
   });
@@ -199,7 +199,7 @@ describe("computeMilestoneRoot (Claim 1)", () => {
 
 // ── computePhaseRoot Tests (5) ───────────────────────────────────
 
-describe("computePhaseRoot (Claim 1)", () => {
+describe("computePhaseRoot", () => {
   it("empty returns empty string", () => {
     assert.equal(computePhaseRoot([]), "");
   });
@@ -229,7 +229,7 @@ describe("computePhaseRoot (Claim 1)", () => {
 
 // ── computeStructureRoot Tests (5) ───────────────────────────────
 
-describe("computeStructureRoot (Claim 5)", () => {
+describe("computeStructureRoot", () => {
   it("empty returns empty string", () => {
     assert.equal(computeStructureRoot([]), "");
   });
@@ -260,7 +260,7 @@ describe("computeStructureRoot (Claim 5)", () => {
 
 // ── getMultiTierProof Tests (7) ──────────────────────────────────
 
-describe("getMultiTierProof (Claims 5, 6)", () => {
+describe("getMultiTierProof", () => {
   // Build a 2-phase, 2-milestone-per-phase structure
   const leaf1 = makeLeaf({ fingerprint: "fp_a" });
   const leaf2 = makeLeaf({ fingerprint: "fp_b" });
@@ -326,7 +326,7 @@ describe("getMultiTierProof (Claims 5, 6)", () => {
 
 // ── verifyMultiTierProof Tests (7) ──────────────────────────────
 
-describe("verifyMultiTierProof (Claim 6)", () => {
+describe("verifyMultiTierProof", () => {
   const leaf1 = makeLeaf({ fingerprint: "fp_v1" });
   const leaf2 = makeLeaf({ fingerprint: "fp_v2" });
   const ms1 = makeMilestone({ milestone_id: "MS-V1", leaves: [leaf1, leaf2] });
@@ -403,7 +403,7 @@ describe("verifyMultiTierProof (Claim 6)", () => {
 
 // ── computeSensorFingerprint Tests (3) ───────────────────────────
 
-describe("computeSensorFingerprint (Claim 9)", () => {
+describe("computeSensorFingerprint", () => {
   it("different sensor data = different fingerprint", () => {
     const a = computeSensorFingerprint("CON-STR.1", { factor_a: 1, factor_b: 2, factor_c: 3 }, { temp: 22 });
     const b = computeSensorFingerprint("CON-STR.1", { factor_a: 1, factor_b: 2, factor_c: 3 }, { temp: 25 });
@@ -425,7 +425,7 @@ describe("computeSensorFingerprint (Claim 9)", () => {
 
 // ── createSensorLeaf Tests (2) ──────────────────────────────────
 
-describe("createSensorLeaf (Claim 9)", () => {
+describe("createSensorLeaf", () => {
   it("creates leaf with sensor type", () => {
     const leaf = createSensorLeaf("CON-STR.1", "abc123def456", 2, 1700000000000);
     assert.equal(leaf.leaf_type, "sensor");
@@ -441,7 +441,7 @@ describe("createSensorLeaf (Claim 9)", () => {
 
 // ── createPolicyStateLeaf Tests (3) ─────────────────────────────
 
-describe("createPolicyStateLeaf (Claim 8)", () => {
+describe("createPolicyStateLeaf", () => {
   it("creates leaf with policy_state type", () => {
     const leaf = createPolicyStateLeaf(2, "NIST-800-53", "1.0", ["alice", "bob"]);
     assert.equal(leaf.leaf_type, "policy_state");
@@ -462,7 +462,7 @@ describe("createPolicyStateLeaf (Claim 8)", () => {
 
 // ── createScopeAmendmentLeaf Tests (2) ──────────────────────────
 
-describe("createScopeAmendmentLeaf (Claim 3)", () => {
+describe("createScopeAmendmentLeaf", () => {
   it("creates leaf with scope_amendment type", () => {
     const amendment: ScopeAmendment = {
       amendment_ref: "AMD-001",
@@ -491,7 +491,7 @@ describe("createScopeAmendmentLeaf (Claim 3)", () => {
 
 // ── Progressive Accumulation Tests (2) ──────────────────────────
 
-describe("computeIntermediateStructureRoot (Claim 7)", () => {
+describe("computeIntermediateStructureRoot", () => {
   it("computes root from partial structure", () => {
     const ms1 = makeMilestone({ milestone_id: "MS-I1", leaves: [makeLeaf({ fingerprint: "fp_i1" })] });
     const ms2 = makeMilestone({ milestone_id: "MS-I2", leaves: [makeLeaf({ fingerprint: "fp_i2" })] });
@@ -513,7 +513,7 @@ describe("computeIntermediateStructureRoot (Claim 7)", () => {
 
 // ── getTerminalVerdict Tests (5) ────────────────────────────────
 
-describe("getTerminalVerdict (Claim 4)", () => {
+describe("getTerminalVerdict", () => {
   it("returns null for no matching leaves", () => {
     assert.equal(getTerminalVerdict([], "PROC-1"), null);
   });

@@ -7,12 +7,12 @@
 // Tier 3 (Structure): Phase roots -> structure root
 //
 // Each tier uses domain-separated leaf AND node prefixes to prevent
-// cross-tier hash collisions at every level (Claim 1 c/e/f/g).
+// cross-tier hash collisions at every level.
 //
 // The existing SWT3:LEAF:/SWT3:NODE: prefixes (flat daily rollup)
 // are PROTOCOL-LOCKED and not modified here.
 //
-// Patent pending. See LICENSE for details.
+// Patent pending.
 
 import { sha256 } from "./fingerprint.js";
 import type {
@@ -29,7 +29,7 @@ import type {
 } from "./types.js";
 import { MILESTONE_MERKLE_PREFIXES } from "./types.js";
 
-// ── Tier-Specific Hashing (Claim 1 c/e/f/g) ──────────────────────
+// ── Tier-Specific Hashing ──────────────────────
 
 export function hashMilestoneLeaf(fingerprint: string): string {
   return sha256(MILESTONE_MERKLE_PREFIXES.MILESTONE_LEAF + fingerprint);
@@ -138,7 +138,7 @@ function buildMerkleProofFromLayers(
   return steps;
 }
 
-// ── Tree Computation (Claim 1) ────────────────────────────────────
+// ── Tree Computation ────────────────────────────────────
 
 export function computeMilestoneRoot(leaves: MilestoneLeaf[]): string {
   const fingerprints = leaves.map((l) => l.fingerprint);
@@ -156,7 +156,7 @@ export function computeStructureRoot(phaseRoots: string[]): string {
   return root;
 }
 
-// ── Remediation Loop (Claim 4) ────────────────────────────────────
+// ── Remediation Loop ────────────────────────────────────
 
 export function getTerminalVerdict(
   leaves: MilestoneLeaf[],
@@ -176,7 +176,7 @@ export function getTerminalVerdict(
   };
 }
 
-// ── Multi-Tier Proof (Claims 5, 6) ───────────────────────────────
+// ── Multi-Tier Proof ───────────────────────────────
 
 export function getMultiTierProof(
   fingerprint: string,
@@ -213,7 +213,7 @@ export function getMultiTierProof(
   const structureTree = buildMerkleTree(phaseRoots, hashStructureLeaf, hashStructureNode);
   const structureSteps = buildMerkleProofFromLayers(prIndex, structureTree.layers);
 
-  // Tier boundaries (Claim 6)
+  // Tier boundaries
   const boundaries: TierBoundary[] = [
     {
       from_tier: "milestone",
@@ -289,7 +289,7 @@ export function verifyMultiTierProof(
   return true;
 }
 
-// ── Progressive Accumulation (Claim 7) ────────────────────────────
+// ── Progressive Accumulation ────────────────────────────
 
 export function computeIntermediateStructureRoot(
   phases: Array<{ milestones: MilestoneDefinition[] }>,
@@ -317,7 +317,7 @@ export function anchorIntermediateRoot(
   };
 }
 
-// ── Scope Amendment (Claim 3) ─────────────────────────────────────
+// ── Scope Amendment ─────────────────────────────────────
 
 export function createScopeAmendmentLeaf(
   amendment: ScopeAmendment,
@@ -338,7 +338,7 @@ export function createScopeAmendmentLeaf(
   };
 }
 
-// ── Sensor Integration (Claim 9) ──────────────────────────────────
+// ── Sensor Integration ──────────────────────────────────
 
 export function computeSensorFingerprint(
   procId: string,
@@ -368,7 +368,7 @@ export function createSensorLeaf(
   };
 }
 
-// ── Policy State (Claim 8) ────────────────────────────────────────
+// ── Policy State ────────────────────────────────────────
 
 export function createPolicyStateLeaf(
   clearingLevel: number,

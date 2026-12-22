@@ -14,7 +14,7 @@ function sha256(data: string): string {
   return createHash("sha256").update(data, "utf-8").digest("hex");
 }
 
-// -- Domain Separation Prefixes (Claim 1g) --
+// -- Domain Separation Prefixes --
 
 const P = {
   ML: "SWT3:MILESTONE_LEAF:",
@@ -150,7 +150,7 @@ export function verifyMultiTierProof(fingerprint: string, proof: MultiTierProof)
   return current === proof.structure_root;
 }
 
-// -- Sensor Integration (Claim 9) --
+// -- Sensor Integration --
 
 export function computeSensorFingerprint(
   procId: string,

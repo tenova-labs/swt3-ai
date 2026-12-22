@@ -7,12 +7,12 @@ Three-tier Merkle tree for phased physical processes.
     Tier 3 (Structure): Phase roots -> structure root
 
 Each tier uses domain-separated leaf AND node prefixes to prevent
-cross-tier hash collisions at every level (Claim 1 c/e/f/g).
+cross-tier hash collisions at every level.
 
 The existing SWT3:LEAF:/SWT3:NODE: prefixes (flat daily rollup)
 are PROTOCOL-LOCKED and not modified here.
 
-Patent pending. See LICENSE for details.
+Patent pending.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-# -- Domain Separation Prefixes (Claim 1g) --
+# -- Domain Separation Prefixes --
 
 MILESTONE_LEAF_PREFIX = "SWT3:MILESTONE_LEAF:"
 MILESTONE_NODE_PREFIX = "SWT3:MILESTONE_NODE:"
@@ -83,7 +83,7 @@ def _build_tree(items: List[str], leaf_fn, node_fn) -> Tuple[str, List[List[str]
     return level[0], layers
 
 
-# -- Root Computation (Claim 1) --
+# -- Root Computation --
 
 def compute_milestone_root(leaves: List[Dict[str, Any]]) -> str:
     fps = [leaf["fingerprint"] for leaf in leaves]
@@ -118,7 +118,7 @@ def generate_structure_id(tenant_id: str, name: str, ts: int) -> str:
     return f"ST-{h[:16]}"
 
 
-# -- Terminal Verdict (Claim 4) --
+# -- Terminal Verdict --
 
 def get_terminal_verdict(
     leaves: List[Dict[str, Any]], procedure_id: str
@@ -137,7 +137,7 @@ def get_terminal_verdict(
     }
 
 
-# -- Multi-Tier Proof (Claims 5, 6) --
+# -- Multi-Tier Proof --
 
 def _build_proof_from_layers(
     target_index: int, layers: List[List[str]]
@@ -199,7 +199,7 @@ def verify_multi_tier_proof(fingerprint: str, proof: Dict[str, Any]) -> bool:
     return True
 
 
-# -- Sensor Integration (Claim 9) --
+# -- Sensor Integration --
 
 def compute_sensor_fingerprint(
     proc_id: str,
