@@ -10,6 +10,8 @@ Usage:
 
 from __future__ import annotations
 
+from .. import __version__
+
 import html
 import json
 import tempfile
@@ -35,7 +37,7 @@ class TimelineEntry:
 @dataclass
 class AuditReportMetadata:
     generated_at: str = ""
-    sdk_version: str = "0.6.1"
+    sdk_version: str = __version__
     tenant_id: str = "UNKNOWN"
     agent_id: str = "UNKNOWN"
     model_id: str = "UNKNOWN"

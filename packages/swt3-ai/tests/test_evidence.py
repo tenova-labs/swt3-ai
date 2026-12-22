@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import swt3_ai
 from swt3_ai.exporters.evidence import EvidenceExporter
 
 
@@ -115,7 +116,7 @@ class TestMetadata:
         assert bundle.metadata.tenant_id == "MY_TENANT"
         assert bundle.metadata.agent_id == "agent-1"
         assert bundle.metadata.clearing_level == 2
-        assert bundle.metadata.sdk_version == "0.6.1"
+        assert bundle.metadata.sdk_version == swt3_ai.__version__
         assert "T" in bundle.metadata.generated_at
         assert bundle.metadata.export_timestamp > 0
 

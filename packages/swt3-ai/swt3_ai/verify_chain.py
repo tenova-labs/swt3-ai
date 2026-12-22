@@ -25,7 +25,7 @@ from glob import glob
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-VERSION = "8.6.0"
+from . import __version__ as VERSION  # single source: swt3_ai/__init__.py
 
 # ANSI
 _GREEN = "\033[32m"

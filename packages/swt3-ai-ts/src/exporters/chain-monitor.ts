@@ -13,6 +13,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { ChainPolicyViolation } from "../types.js";
+import { PACKAGE_VERSION } from "../version.js";
 
 export interface ChainMonitorOptions {
   walDir?: string;
@@ -109,7 +110,7 @@ export class ChainMonitorExporter {
     return {
       metadata: {
         generatedAt: new Date().toISOString(),
-        sdkVersion: "0.6.1",
+        sdkVersion: PACKAGE_VERSION,
         tenantId: this.options.tenantId ?? "UNKNOWN",
         agentId: this.options.agentId ?? "UNKNOWN",
         modelId: this.options.modelId ?? "UNKNOWN",

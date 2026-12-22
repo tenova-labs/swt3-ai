@@ -75,6 +75,7 @@ import { verifyAnchorChain } from "./chain-verifier.js";
 import { loadDensityPolicy } from "./density-policy.js";
 import { startRedisReader, stopRedisReader, getReaderState } from "./redis-reader.js";
 import { mintFingerprint, timestampMs, signPayload } from "./fingerprint.js";
+import { PACKAGE_VERSION } from "./version.js";
 
 // Chain density + tool policy functions imported from ./tool-policy.js
 
@@ -234,7 +235,7 @@ export function createServer(config: McpConfig, bundle?: McpConfigBundle): McpSe
 
   const server = new McpServer({
     name: "swt3-mcp",
-    version: "0.7.9",
+    version: PACKAGE_VERSION,
   });
 
   // --- Tools ---

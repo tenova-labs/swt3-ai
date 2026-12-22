@@ -15,7 +15,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 
-const VERSION = "0.6.1";
+import { PACKAGE_VERSION } from "./version.js";
+
+const VERSION = PACKAGE_VERSION;
 
 const PROFILES: Record<string, string> = {
   "eu-ai-act-high-risk": "EU AI Act Article 6, Annex III (strict, signing required)",

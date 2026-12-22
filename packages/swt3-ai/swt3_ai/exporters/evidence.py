@@ -10,6 +10,8 @@ Patent pending.
 
 from __future__ import annotations
 
+from .. import __version__
+
 import html
 import json
 import os
@@ -142,7 +144,7 @@ class EvidenceExporter:
         return EvidenceBundle(
             metadata=EvidenceBundleMetadata(
                 generated_at=now.isoformat(),
-                sdk_version="0.6.1",
+                sdk_version=__version__,
                 tenant_id=self.tenant_id,
                 agent_id=self.agent_id,
                 clearing_level=self.clearing_level,

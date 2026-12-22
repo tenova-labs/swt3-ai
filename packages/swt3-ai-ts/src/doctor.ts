@@ -7,6 +7,7 @@ import { execSync } from "node:child_process";
 import { resolve, dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
+import { PACKAGE_VERSION } from "./version.js";
 import { validateSchema } from "./schema.js";
 
 const _require = createRequire(import.meta.url);
@@ -257,7 +258,7 @@ export function printDoctorResults(checks: DoctorCheck[], json: boolean = false,
     return;
   }
 
-  const VERSION = "0.5.2";
+  const VERSION = PACKAGE_VERSION;
 
   const pass = checks.filter((c) => c.status === "pass").length;
   const warn = checks.filter((c) => c.status === "warn").length;
@@ -407,7 +408,7 @@ export async function runFrictionTest(): Promise<FrictionStep[]> {
 }
 
 export function printFrictionResults(steps: FrictionStep[]): void {
-  const VERSION = "0.6.1";
+  const VERSION = PACKAGE_VERSION;
   console.log(`\n  SWT3 Friction Test v${VERSION}\n`);
 
   for (let i = 0; i < steps.length; i++) {

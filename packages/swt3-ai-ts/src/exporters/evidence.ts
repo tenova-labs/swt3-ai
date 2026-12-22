@@ -13,6 +13,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { SessionRoot } from "../merkle.js";
+import { PACKAGE_VERSION } from "../version.js";
 
 export interface EvidenceBundleOptions {
   walDir?: string;
@@ -126,7 +127,7 @@ export class EvidenceExporter {
     return {
       metadata: {
         generatedAt: new Date().toISOString(),
-        sdkVersion: "0.6.1",
+        sdkVersion: PACKAGE_VERSION,
         tenantId: this.options.tenantId ?? "UNKNOWN",
         agentId: this.options.agentId ?? "UNKNOWN",
         clearingLevel: this.options.clearingLevel ?? 1,

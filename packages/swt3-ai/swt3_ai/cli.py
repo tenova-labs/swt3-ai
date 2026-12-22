@@ -47,7 +47,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-VERSION = "8.6.0"
+from . import __version__ as VERSION  # single source: swt3_ai/__init__.py
 
 PROFILES = {
     "eu-ai-act-high-risk": "EU AI Act Article 6, Annex III (strict, signing required)",

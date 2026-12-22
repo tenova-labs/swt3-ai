@@ -25,7 +25,7 @@ import time
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from typing import Any, Dict, List, Optional
 
-VERSION = "8.6.0"
+from . import __version__ as VERSION  # single source: swt3_ai/__init__.py
 MOCK_PREFIX = "SWT3-MOCK-"
 BANNER_INTERVAL = 100
 

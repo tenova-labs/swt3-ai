@@ -11,7 +11,7 @@ from typing import List, Optional
 
 from .schema import validate_schema
 
-VERSION = "8.6.0"
+from . import __version__ as VERSION  # single source: swt3_ai/__init__.py
 
 
 @dataclass
