@@ -22,10 +22,11 @@ import {
   type WitnessPayload,
   type GpuInfo,
 } from "@tenova/swt3-ai";
+import { readPackageVersion } from "./version.js";
 
 // ── Version ─────────────────────────────────────────────────────────
 
-const VERSION = "0.7.9";
+const VERSION = readPackageVersion();
 
 // ── Configuration ───────────────────────────────────────────────────
 

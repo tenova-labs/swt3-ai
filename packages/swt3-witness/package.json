@@ -6,7 +6,8 @@
   "main": "dist/entrypoint.js",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/entrypoint.js"
+    "start": "node dist/entrypoint.js",
+    "test": "node --test test/"
   },
   "dependencies": {
     "@tenova/swt3-ai": "file:../swt3-ai-ts"
