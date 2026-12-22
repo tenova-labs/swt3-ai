@@ -55,6 +55,28 @@ SIZE=$(docker image inspect "$IMAGE" --format '{{.Size}}' | awk '{printf "%.1f M
 echo ""
 echo "Built: $IMAGE ($SIZE)"
 
+# Smoke test before any push. Images 8.3.0-8.6.0 were pushed with an SDK
+# that could not load in Node.js and crashed at startup; this stops that.
+# The SDK must import inside the image, and the agent must report the
+# package.json version it was built from.
+EXPECTED_VERSION="$(node -p "require('$DIR/package.json').version")"
+echo ""
+echo "Smoke testing $IMAGE..."
+if ! REPORTED_VERSION="$(docker run --rm --entrypoint node "$IMAGE" --input-type=module -e '
+  await import("@tenova/swt3-ai");
+  const { readPackageVersion } = await import("/app/dist/version.js");
+  console.log(readPackageVersion());
+' 2>&1 | tail -1)"; then
+  echo "SMOKE TEST FAILED: the SDK or agent does not load in the image." >&2
+  echo "$REPORTED_VERSION" >&2
+  exit 1
+fi
+if [ "$REPORTED_VERSION" != "$EXPECTED_VERSION" ]; then
+  echo "SMOKE TEST FAILED: agent reports '$REPORTED_VERSION', package.json says '$EXPECTED_VERSION'." >&2
+  exit 1
+fi
+echo "Smoke test passed: SDK loads, agent reports $REPORTED_VERSION"
+
 if [ "$PUSH" = true ]; then
   echo ""
   echo "Pushing to ghcr.io..."
