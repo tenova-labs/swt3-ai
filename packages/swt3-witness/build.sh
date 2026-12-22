@@ -2,7 +2,7 @@
 # Build the SWT3 Witness container image.
 #
 # Usage:
-#   ./build.sh              # builds ghcr.io/tenova-labs/swt3-witness:8.4.0
+#   ./build.sh              # builds ghcr.io/tenova-labs/swt3-witness:<package.json version>
 #   ./build.sh 1.0.0        # builds with custom tag
 #   ./build.sh --push       # build + push to ghcr.io
 #   ./build.sh 1.0.0 --push # custom tag + push
@@ -17,8 +17,9 @@
 
 set -euo pipefail
 
-# Parse args
-TAG="8.4.0"
+# Parse args (default tag: version from package.json)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TAG="$(node -p "require('$SCRIPT_DIR/package.json').version")"
 PUSH=false
 for arg in "$@"; do
   case "$arg" in

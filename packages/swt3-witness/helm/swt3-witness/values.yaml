@@ -12,7 +12,8 @@
 
 image:
   repository: ghcr.io/tenova-labs/swt3-witness
-  tag: "8.4.0"
+  # Image tag. Empty defaults to the chart appVersion, so chart and image stay in step.
+  tag: ""
   pullPolicy: IfNotPresent
 
 config:
