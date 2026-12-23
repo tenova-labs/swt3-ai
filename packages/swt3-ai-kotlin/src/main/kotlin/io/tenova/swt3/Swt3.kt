@@ -2,10 +2,11 @@ package io.tenova.swt3
 
 /** SWT3 AI Witness SDK for Kotlin/Android. */
 object Swt3 {
-    const val VERSION = "0.1.1"
+    /** Must equal the Gradle project version (checked by VersionTest). */
+    const val VERSION = "8.7.0"
     const val SDK_NAME = "swt3-ai-kotlin"
     const val DESCRIPTION = "SWT3 AI Witness SDK: cryptographic attestation for AI inference. " +
-        "113 procedures, 56 namespaces, 36 frameworks. " +
+        "304 procedures, 10 namespaces, 193 frameworks. " +
         "EU AI Act, NIST AI RMF, CMMC, SR 11-7."
 }
 

@@ -38,6 +38,13 @@ val fp = Fingerprint.mintFingerprint("ENCLAVE_PROD", "AI-RECOMM.1", 8.0, 8.0, 1.
 
 **AIUC-1 crosswalk.** AIUC-1, a certification standard for AI agent security, safety, and reliability, is now in the public crosswalk registry. Its change accountability control (E004) maps to both transition anchors, and its pre-deployment testing control (C002) maps to AI-RECOMM.1. See the [AIUC-1 crosswalk](https://sovereign.tenova.io/guides/aiuc-1-crosswalk.html).
 
+**Fixed in this release.**
+
+- **Install instructions:** the Quick Start pinned `io.tenova:swt3-ai:0.1.0`. It now pins 8.7.0.
+- **Version constant:** `Swt3.VERSION` reported 0.1.1 in every release up to 8.4.0. It now reports the published version, and a test fails the build if the two differ.
+- **Maven Central:** 8.5.0 and 8.6.0 were not published to Maven Central for this library; 8.7.0 follows 8.4.0 there. No library API changes since 8.4.0.
+- **Test vectors:** the bundled test data covers all 98 cross-language vectors (previously 70).
+
 Also in this release: 4 new cross-language fingerprint vectors for model transitions (98 total), 304 procedures and 194 frameworks in the public registry, 11 SDK languages. Guide: [Model Retirement Continuity](https://sovereign.tenova.io/guides/model-retirement-continuity.html).
 
 ---
@@ -271,7 +278,7 @@ Add to your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.tenova:swt3-ai:0.1.0")
+    implementation("io.tenova:swt3-ai:8.7.0")
 }
 ```
 
@@ -281,7 +288,7 @@ Or Maven:
 <dependency>
     <groupId>io.tenova</groupId>
     <artifactId>swt3-ai</artifactId>
-    <version>0.1.0</version>
+    <version>8.7.0</version>
 </dependency>
 ```
 

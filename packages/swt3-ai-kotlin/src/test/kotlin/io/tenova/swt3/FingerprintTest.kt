@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 /**
  * Cross-language fingerprint parity tests.
- * Validates against shared test-vectors.json (47 vectors).
+ * Validates against shared test-vectors.json (98 vectors).
  */
 class FingerprintTest {
 
@@ -58,7 +58,7 @@ class FingerprintTest {
 
     @Test
     fun `all fingerprint vectors match`() {
-        assert(vectors.size >= 47) { "Expected at least 47 vectors, got ${vectors.size}" }
+        assert(vectors.size >= 98) { "Expected at least 98 vectors, got ${vectors.size}" }
 
         for (v in vectors) {
             val actual = Fingerprint.mintFingerprint(
