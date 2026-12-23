@@ -1,6 +1,8 @@
+require_relative "lib/swt3_ai/version"
+
 Gem::Specification.new do |s|
   s.name        = "swt3-ai"
-  s.version     = "8.7.0"
+  s.version     = Swt3Ai::VERSION
   s.summary     = "SWT3 AI Witness SDK: cryptographic attestation for AI inference and infrastructure governance. 304 procedures, 10 namespaces, 11 languages, 193 frameworks."
   s.description = "Mint, verify, and sign SWT3 witness anchors for AI compliance. " \
                   "EU AI Act, NIST AI RMF, CMMC, SR 11-7. " \
