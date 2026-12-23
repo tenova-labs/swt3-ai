@@ -2470,7 +2470,7 @@ async def generate(request):
     # Every response is witnessed automatically. Zero application changes.
 ```
 
-The `dsn` connection string follows the Sentry/Supabase pattern: `https://<api_key>@<host>/<tenant_id>`. You can also use individual env vars (`SWT3_ENDPOINT`, `SWT3_API_KEY`, `SWT3_TENANT_ID`).
+The `dsn` connection string uses the URL form `https://<api_key>@<host>/<tenant_id>`. You can also use individual env vars (`SWT3_ENDPOINT`, `SWT3_API_KEY`, `SWT3_TENANT_ID`).
 
 Install: `pip install swt3-ai[dynamo]`
 
